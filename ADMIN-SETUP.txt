@@ -1,0 +1,13 @@
+วิธีติดตั้งหน้าแอดมิน (admin.html + admin_api.php)
+
+1) สร้าง hash รหัสผ่านแอดมิน (รันในเครื่องที่มี PHP):
+   php -r "echo password_hash('รหัสผ่านที่ต้องการ', PASSWORD_DEFAULT), PHP_EOL;"
+
+2) ตั้ง Environment Variable บนเซิร์ฟเวอร์:
+   ADMIN_USER=ชื่อผู้ใช้ที่ต้องการ
+   ADMIN_PASS_HASH=ค่า hash จากข้อ 1
+   (ถ้ายังไม่ตั้ง ADMIN_PASS_HASH ระบบจะไม่ยอมให้ล็อกอิน)
+
+3) เปิด https://โดเมนของคุณ/admin.html
+   - ควรใช้ HTTPS เสมอ
+   - ถ้าเป็น Apache ควรเพิ่ม Basic Auth หรือจำกัด IP ให้ admin.html / admin_api.php อีกชั้น (ถ้าทำได้)

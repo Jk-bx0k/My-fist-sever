@@ -1,0 +1,316 @@
+/* theme.css — ธีมพื้นหลังภาพอาคารวิทยาลัย + Glassmorphism
+   ไฟล์นี้เพิ่มใหม่ ใช้ทับสไตล์เดิมเท่านั้น ไม่แตะ PHP/SQL/JS */
+
+/* ---------- พื้นหลังเต็มจอ: ภาพจริง + overlay แดงเข้มโปร่งใส ~50% ---------- */
+body{
+    background-color:#2b0000;
+    background-image:
+        linear-gradient(180deg, rgba(40,0,0,0.55) 0%, rgba(20,0,0,0.45) 100%),
+        url("images/college-building.jpg");
+    background-size:cover;
+    background-position:center center;
+    background-repeat:no-repeat;
+    background-attachment:fixed;
+}
+@media (max-width:1024px){
+    body{ background-attachment:scroll; }   /* มือถือ/แท็บเล็ตไม่รองรับ fixed ได้ดี */
+}
+body::before, body::after{ display:none; }  /* เอาวงกลมเบลอเดิมออก ให้ภาพอาคารเด่น */
+.orbit-field{ display:none; }
+
+/* ---------- ตัวอักษรบนพื้นหลังเข้ม (ยังคงโทนแดง-ขาว) ---------- */
+.logo{
+    box-shadow:0 0 0 4px rgba(255,255,255,0.35), 0 10px 30px rgba(0,0,0,0.4);
+}
+.eyebrow{ color:#ffd0d0; text-shadow:0 1px 8px rgba(0,0,0,0.5); }
+.eyebrow::before, .eyebrow::after{ background:rgba(255,208,208,0.6); }
+h1{ color:#fff; text-shadow:0 3px 18px rgba(0,0,0,0.5); }
+h1 .highlight{
+    background-image:linear-gradient(90deg,#ffb0b0,#ffffff,#ffb0b0);
+    background-size:200% auto;
+    -webkit-background-clip:text; background-clip:text;
+    color:transparent; text-shadow:none;
+    filter:drop-shadow(0 2px 10px rgba(0,0,0,0.45));
+}
+.subtitle{ color:rgba(255,255,255,0.92); text-shadow:0 1px 8px rgba(0,0,0,0.5); }
+.footer{ color:rgba(255,255,255,0.88); text-shadow:0 1px 6px rgba(0,0,0,0.5); }
+
+/* ---------- การ์ดเมนู: Glassmorphism ---------- */
+.card.red, .card.dark{
+    background:rgba(255,255,255,0.16);
+    -webkit-backdrop-filter:blur(16px) saturate(140%);
+    backdrop-filter:blur(16px) saturate(140%);
+    border:1px solid rgba(255,255,255,0.38);
+    border-radius:24px;
+    box-shadow:0 18px 48px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.35);
+}
+.card.red{
+    background:linear-gradient(155deg, rgba(255,70,70,0.34), rgba(255,255,255,0.14));
+    animation:fadeInUp 0.7s ease-out 0.3s forwards;   /* ตัดเอฟเฟกต์เรืองแสงเดิมที่เด่นเกินบนพื้นหลังภาพ */
+}
+.card.red:hover, .card.dark:hover{
+    transform:translateY(-8px);
+    background-color:rgba(255,255,255,0.24);
+    border-color:rgba(255,255,255,0.65);
+    box-shadow:0 26px 60px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.5);
+}
+.card.dark:hover{ border-color:rgba(255,255,255,0.65); }
+.card h2, .card.dark h2, .card.red h2{ color:#fff; text-shadow:0 1px 8px rgba(0,0,0,0.35); }
+.card p, .card.dark p, .card.red p{ color:rgba(255,255,255,0.94); text-shadow:0 1px 6px rgba(0,0,0,0.35); }
+.card.red .icon, .card.dark .icon{
+    background:rgba(255,255,255,0.92);
+    border:1px solid rgba(255,255,255,0.8);
+    color:#b00000;
+    box-shadow:0 6px 18px rgba(0,0,0,0.25);
+}
+.card.dark:hover .icon{ background:#fff; color:#d90000; }
+
+/* ---------- ปุ่ม ---------- */
+.card.red .btn{ background:#ffffff; color:#b00000; box-shadow:0 8px 22px rgba(0,0,0,0.3); }
+.card.dark .btn{ background:linear-gradient(135deg,#d90000,#8f0000); color:#fff; box-shadow:0 8px 22px rgba(0,0,0,0.3); }
+.card.dark:hover .btn{ background:linear-gradient(135deg,#ff2d2d,#b30000); }
+.btn{ transition:transform 0.25s ease, box-shadow 0.25s ease, background 0.3s ease; }
+.btn:hover{ transform:translateY(-3px); box-shadow:0 12px 26px rgba(0,0,0,0.38); }
+.card.red .btn:hover{ background:#fff4f4; }
+.btn:focus-visible, .back-link:focus-visible{ outline:3px solid #fff; outline-offset:3px; }
+
+/* ---------- หน้าใน (request / status / success) ให้เข้ากับพื้นหลังใหม่ ---------- */
+.topbar{ background:rgba(255,255,255,0.88); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); }
+.page-title h1{ color:#fff; text-shadow:0 2px 14px rgba(0,0,0,0.5); }
+.page-title p{ color:rgba(255,255,255,0.92); text-shadow:0 1px 8px rgba(0,0,0,0.5); }
+.step .label{ color:rgba(255,255,255,0.8); }
+.step.active .label, .step.done .label{ color:#fff; }
+.form-card, .check-card, .success-card{
+    background:rgba(255,255,255,0.94);
+    box-shadow:0 18px 48px rgba(0,0,0,0.3);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width:768px){
+    .cards{ gap:24px; margin-top:36px; }
+    .card.red:hover, .card.dark:hover{ transform:translateY(-4px); }
+}
+@media (max-width:480px){
+    .card{ padding:30px 22px; }
+    .card.red, .card.dark{ border-radius:20px; }
+}
+
+/* =====================================================================
+   รอบปรับปรุงที่ 2: ความชัดเจนของตัวอักษร + กล่องเมนูหลัก
+   ===================================================================== */
+
+/* ---------- 1) ตัวอักษร (Kanit โหลดอยู่แล้วในหน้าเดิม ไม่ต้องพึ่งไฟล์ภายนอกเพิ่ม) ---------- */
+h1{
+    font-family:'Kanit','Segoe UI',sans-serif;
+    font-weight:700;
+    color:#FFFFFF;
+    text-shadow:0 2px 4px rgba(0,0,0,0.55), 0 4px 22px rgba(0,0,0,0.45);
+}
+h1 .highlight{
+    background:none; background-image:none;
+    -webkit-text-fill-color:#FFFFFF; color:#FFFFFF;
+    animation:none; filter:none;
+    text-shadow:0 2px 4px rgba(0,0,0,0.55), 0 4px 22px rgba(0,0,0,0.45);
+}
+.eyebrow{ color:#FFFFFF; font-weight:600; text-shadow:0 1px 4px rgba(0,0,0,0.6); }
+.subtitle{ color:#FFFFFF; font-size:17px; font-weight:500; text-shadow:0 1px 4px rgba(0,0,0,0.6); }
+.footer{ color:#FFFFFF; font-weight:500; text-shadow:0 1px 4px rgba(0,0,0,0.65); }
+
+.card{
+    width:370px;
+    padding:44px 34px 40px;
+    transition:transform 0.35s cubic-bezier(.2,.7,.2,1), box-shadow 0.35s ease, border-color 0.35s ease, background 0.35s ease;
+}
+.card h2{
+    font-family:'Kanit','Segoe UI',sans-serif;
+    font-size:26px;
+    font-weight:700;
+    margin-bottom:12px;
+}
+.card p{
+    font-size:16.5px;
+    font-weight:500;
+    line-height:1.65;
+    margin-bottom:28px;
+}
+.card .icon{ width:132px; height:132px; font-size:58px; margin-bottom:26px; }
+.btn{ font-family:'Kanit','Segoe UI',sans-serif; font-size:17px; font-weight:600; padding:13px 34px; }
+
+/* ---------- 2) กล่อง "ขอยื่นใบคำร้อง": แดงเข้มทึบ ~88% ---------- */
+.card.red{
+    background:linear-gradient(155deg, rgba(190,0,0,0.90), rgba(110,0,0,0.88));
+    border:2px solid rgba(255,190,190,0.75);
+    box-shadow:0 24px 60px rgba(0,0,0,0.55), 0 0 0 1px rgba(120,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.35);
+}
+.card.red h2{ color:#FFFFFF; text-shadow:0 2px 4px rgba(0,0,0,0.5); }
+.card.red p{ color:#FFFFFF; text-shadow:0 1px 3px rgba(0,0,0,0.5); }
+.card.red .icon{ background:#FFFFFF; color:#B00000; border:3px solid rgba(255,190,190,0.9); box-shadow:0 8px 22px rgba(0,0,0,0.35); }
+.card.red .btn{ background:#FFFFFF; color:#9A0000; box-shadow:0 8px 22px rgba(0,0,0,0.35); }
+.card.red .btn:hover{ background:#FFE9E9; color:#7A0000; box-shadow:0 14px 30px rgba(0,0,0,0.45); }
+.card.red:hover{
+    background:linear-gradient(155deg, rgba(205,0,0,0.93), rgba(125,0,0,0.91));
+    border-color:#FFFFFF;
+    box-shadow:0 32px 70px rgba(0,0,0,0.6), 0 0 0 1px rgba(120,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.45);
+}
+
+/* ---------- 3) กล่อง "ตรวจสอบสถานะ": ขาวทึบ ~94% ตัวอักษรแดงเข้ม/เทาเข้ม ---------- */
+.card.dark{
+    background:rgba(255,255,255,0.94);
+    border:2px solid rgba(185,0,0,0.28);
+    box-shadow:0 24px 60px rgba(0,0,0,0.45), inset 0 1px 0 #FFFFFF;
+}
+.card.dark h2{ color:#B90000; text-shadow:none; }
+.card.dark p{ color:#2B2B2B; text-shadow:none; }
+.card.dark .icon{ background:#FDECEC; color:#B90000; border:3px solid rgba(185,0,0,0.25); box-shadow:0 8px 20px rgba(185,0,0,0.18); }
+.card.dark .btn{ background:#C90000; color:#FFFFFF; box-shadow:0 8px 20px rgba(150,0,0,0.4); }
+.card.dark .btn:hover, .card.dark:hover .btn{ background:#A30000; box-shadow:0 14px 28px rgba(150,0,0,0.5); }
+.card.dark:hover{
+    background:rgba(255,255,255,0.97);
+    border-color:rgba(185,0,0,0.55);
+    box-shadow:0 32px 70px rgba(0,0,0,0.55), inset 0 1px 0 #FFFFFF;
+}
+.card.dark:hover .icon{ background:#FFE3E3; color:#B90000; }
+
+/* ---------- 4) ยกตัวเมื่อ hover ---------- */
+.card.red:hover, .card.dark:hover{ transform:translateY(-10px); }
+@media (max-width:768px){ .card.red:hover, .card.dark:hover{ transform:translateY(-4px); } }
+
+/* ---------- Responsive ---------- */
+@media (max-width:480px){
+    h1{ font-size:31px; }
+    .card{ width:100%; max-width:350px; padding:34px 24px 32px; }
+    .card h2{ font-size:23px; }
+    .card p{ font-size:15.5px; }
+    .card .icon{ width:112px; height:112px; font-size:48px; }
+}
+
+/* =====================================================================
+   รอบปรับปรุงที่ 3: ตัวอักษรไล่เฉดสีเคลื่อนไหว (Animated Gradient Text)
+   แก้เฉพาะสีตัวอักษร ไม่แตะพื้นหลังกล่องเมนู / ภาพพื้นหลัง
+   ===================================================================== */
+@keyframes themeTextFlow{
+    from{ background-position:0% 50%; }
+    to  { background-position:100% 50%; }
+}
+h1 .highlight,
+.page-title h1{
+    /* แดงสด → ขาว → ชมพูอ่อน → ขาว → แดงเข้ม → แดงสด (สมมาตร จึงวนกลับนุ่มนวล) */
+    background-image:linear-gradient(90deg,
+        #ff2d2d 0%, #ffffff 22%, #ffc4d0 40%, #ffffff 58%, #e01818 78%, #ff2d2d 100%);
+    background-size:300% 100%;
+    background-position:0% 50%;
+    -webkit-background-clip:text; background-clip:text;
+    -webkit-text-fill-color:transparent; color:transparent;
+    text-shadow:none;
+    /* เงาดำรอบตัวอักษร ช่วยให้โทนแดงเข้มยังอ่านชัดบนภาพพื้นหลัง */
+    filter:drop-shadow(0 0 1px rgba(0,0,0,0.85)) drop-shadow(0 2px 5px rgba(0,0,0,0.55)) drop-shadow(0 4px 16px rgba(0,0,0,0.4));
+    animation:themeTextFlow 9s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion:reduce){
+    h1 .highlight, .page-title h1{ animation:none; background-position:30% 50%; }
+}
+
+/* =====================================================================
+   รอบปรับปรุงที่ 4: หน้าฟอร์มยื่นคำร้อง (request.html) — Premium Form
+   ===================================================================== */
+.request-page{ max-width:880px; }
+
+/* ----- Progress (5 ขั้น) ----- */
+.request-page .steps{ flex-wrap:nowrap; }
+.step{ gap:8px; }
+.step:not(:last-child)::after{ width:24px; margin:0 6px; background:rgba(255,255,255,0.45); }
+.step.done:not(:last-child)::after{ background:#ffffff; }
+.step .dot{ box-shadow:0 2px 8px rgba(0,0,0,0.3); }
+.step.active .dot{ box-shadow:0 0 0 4px rgba(255,255,255,0.35), 0 4px 12px rgba(0,0,0,0.4); }
+@media (min-width:640px){ .step .label{ display:none; } }
+@media (min-width:1000px){ .step .label{ display:block; font-size:12px; text-shadow:0 1px 4px rgba(0,0,0,0.6); } .step:not(:last-child)::after{ width:30px; } }
+
+/* ----- การ์ดฟอร์ม ----- */
+.form-card{
+    background:#ffffff;
+    border:1px solid rgba(185,0,0,0.14);
+    border-radius:24px;
+    padding:44px 52px 40px;
+    box-shadow:0 28px 70px rgba(0,0,0,0.38), 0 2px 8px rgba(120,0,0,0.12);
+}
+
+/* ----- หัวข้อฟอร์ม ----- */
+.form-head{ display:flex; align-items:center; gap:18px; padding-bottom:22px; margin-bottom:6px; position:relative; }
+.form-head::after{ content:""; position:absolute; left:0; right:0; bottom:0; height:3px; border-radius:3px;
+    background:linear-gradient(90deg,#b90000 0%,#ff4d4d 35%,rgba(255,77,77,0) 100%); }
+.form-head-icon{ width:68px; height:68px; min-width:68px; border-radius:20px; display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size:30px; background:linear-gradient(135deg,#e01010,#8f0000); box-shadow:0 10px 24px rgba(160,0,0,0.35); }
+.form-head-title{ font-family:'Kanit',sans-serif; font-size:34px; font-weight:700; line-height:1.2; margin:0;
+    background-image:linear-gradient(90deg,#8f0000,#c90000,#ff3b3b,#c90000,#8f0000);
+    background-size:300% 100%; -webkit-background-clip:text; background-clip:text;
+    -webkit-text-fill-color:transparent; color:transparent; animation:themeTextFlow 9s ease-in-out infinite alternate; }
+.form-head-desc{ margin:6px 0 0; font-size:15.5px; font-weight:400; color:#5c5c5c; }
+
+/* ----- หมวดหมู่ ----- */
+.section-title{ display:flex; align-items:center; gap:12px; font-family:'Kanit',sans-serif; font-size:19px; font-weight:600;
+    color:#9a0000; margin:34px 0 18px; padding-bottom:10px; border-bottom:1px solid #f0d6d6; }
+.section-title:first-child{ margin-top:0; }
+.form-head + .section-title{ margin-top:24px; }
+.st-icon{ width:36px; height:36px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;
+    background:#fdeaea; color:#b90000; font-size:15px; }
+
+/* ----- ช่องกรอก ----- */
+label{ font-size:15px; font-weight:600; color:#3a1a1a; margin-bottom:8px; }
+label .required{ color:#d10000; }
+label .optional{ font-weight:400; color:#8a8a8a; font-size:13px; }
+input[type="text"], input[type="tel"], input[type="email"], select{
+    height:52px; padding:0 16px; border-radius:12px; border:1.5px solid #e3dada; background:#fafafa; color:#2b2b2b;
+    font-size:16px; transition:border-color .25s ease, box-shadow .25s ease, background-color .25s ease;
+}
+textarea{ padding:14px 16px; border-radius:12px; border:1.5px solid #e3dada; background:#fafafa; color:#2b2b2b; font-size:16px; min-height:100px;
+    transition:border-color .25s ease, box-shadow .25s ease, background-color .25s ease; }
+input::placeholder, textarea::placeholder{ color:#8c8c8c; opacity:1; }
+input:hover, select:hover, textarea:hover{ border-color:#d9a9a9; }
+input:focus, select:focus, textarea:focus{ border-color:#c90000; background:#fff; box-shadow:0 0 0 4px rgba(201,0,0,0.13); transform:none; }
+select{ -webkit-appearance:none; appearance:none; padding-right:44px; cursor:pointer;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23b90000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 18px center; }
+select:disabled{ background-color:#f1f1f1; color:#9a9a9a; }
+.form-row{ gap:22px; }
+.form-group{ margin-bottom:20px; }
+.error-msg{ color:#d10000; font-size:13px; font-weight:500; }
+.char-count{ color:#8a8a8a; }
+
+/* ----- อัปโหลด + ยืนยัน ----- */
+.upload-box{ border:2px dashed #e0b3b3; border-radius:16px; padding:30px 24px; background:#fffafa; color:#6a3a3a; font-weight:500; }
+.upload-box:hover{ border-color:#c90000; background:#fff3f3; }
+.upload-box i{ color:#c90000; font-size:34px; }
+.upload-hint{ color:#7d6060; font-size:13px; }
+.checkbox-row{ margin-top:24px; padding:16px 18px; background:#fdf3f3; border:1px solid #f1d4d4; border-radius:14px; color:#3a1a1a; font-size:15px; align-items:center; }
+.checkbox-row input{ width:20px; height:20px; margin:0; accent-color:#c90000; flex-shrink:0; }
+.checkbox-row label{ margin:0; font-weight:500; cursor:pointer; }
+
+/* ----- ปุ่ม (ไอคอนใส่ด้วย ::before เพื่อไม่ถูก JS ล้างตอนเปลี่ยนข้อความปุ่ม) ----- */
+.actions{ gap:16px; margin-top:34px; }
+.request-page .btn{ min-height:54px; padding:0 40px; border-radius:14px; font-size:17px; font-weight:600; display:inline-flex; align-items:center; justify-content:center;
+    transition:transform .25s ease, box-shadow .25s ease, background .3s ease, color .3s ease; }
+.request-page .btn::before{ font-family:'Font Awesome 6 Free'; font-weight:900; margin-right:10px; font-size:15px; }
+.btn-primary{ background:linear-gradient(135deg,#e01010,#9a0000); color:#fff; box-shadow:0 10px 24px rgba(160,0,0,0.35); }
+.request-page .btn-primary::before{ ... }
+.btn-primary:hover:not(:disabled){ background:linear-gradient(135deg,#c90000,#7a0000); box-shadow:0 16px 32px rgba(160,0,0,0.45); transform:translateY(-3px); }
+.btn-secondary{ background:#fff; color:#b90000; border:2px solid #b90000; }
+.request-page .btn-secondary::before{ ... }
+.btn-secondary:hover{ background:#fff1f1; color:#8f0000; border-color:#8f0000; box-shadow:0 10px 22px rgba(160,0,0,0.2); }
+.btn:focus-visible{ outline:3px solid rgba(201,0,0,0.45); outline-offset:3px; }
+
+/* ----- Responsive ----- */
+@media (max-width:900px){ .form-card{ padding:36px 32px 34px; } .form-head-title{ font-size:29px; } }
+@media (max-width:600px){
+    .form-card{ padding:28px 20px 26px; border-radius:20px; }
+    .form-head{ gap:14px; }
+    .form-head-icon{ width:54px; height:54px; min-width:54px; font-size:24px; border-radius:16px; }
+    .form-head-title{ font-size:24px; }
+    .form-head-desc{ font-size:14px; }
+    .section-title{ font-size:17px; }
+    .actions{ flex-direction:column-reverse; }
+    .request-page .btn{ width:100%; }
+}
+@media (prefers-reduced-motion:reduce){ .form-head-title{ animation:none; background-position:50% 50%; } }
+
+/* แก้: หัวข้อในการ์ดสีขาวไม่ใช้เงาดำของหัวข้อหน้าแรก */
+.form-head-title{ text-shadow:none; filter:none; }

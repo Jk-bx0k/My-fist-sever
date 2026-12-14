@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ตรวจสอบสถานะใบคำร้อง</title>
+<link rel="icon" type="image/png" href="cmt-logo.png">
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Mitr:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: 'Kanit', 'Segoe UI', sans-serif;
+}
+
+body{
+    background: linear-gradient(135deg,#ffffff,#fff5f5,#ffe9e9);
+    min-height:100vh;
+    color:#2b0000;
+    overflow-x:hidden;
+    position:relative;
+}
+
+body::before{
+    content:"";
+    position:absolute;
+    width:400px;
+    height:400px;
+    background:rgba(255,0,0,0.12);
+    border-radius:50%;
+    top:-150px;
+    left:-100px;
+    filter: blur(120px);
+}
+
+body::after{
+    content:"";
+    position:absolute;
+    width:400px;
+    height:400px;
+    background:rgba(255,0,0,0.12);
+    border-radius:50%;
+    bottom:-150px;
+    right:-100px;
+    filter: blur(120px);
+}
+
+@keyframes fadeInUp{
+    from{ opacity:0; transform: translateY(20px); }
+    to{ opacity:1; transform: translateY(0); }
+}
+
+@keyframes fadeIn{
+    from{ opacity:0; }
+    to{ opacity:1; }
+}
+
+@keyframes popIn{
+    from{ opacity:0; transform: scale(0.85); }
+    to{ opacity:1; transform: scale(1); }
+}
+
+@keyframes shake{
+    10%,90%{ transform: translateX(-1px); }
+    20%,80%{ transform: translateX(2px); }
+    30%,50%,70%{ transform: translateX(-4px); }
+    40%,60%{ transform: translateX(4px); }
+}
+
+@keyframes spin{
+    to{ transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; }
+}
+
+.topbar{
+    position:relative;
+    z-index:1;
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px 15px;
+    padding:16px 40px;
+    background:#ffffffcc;
+    border-bottom:1px solid rgba(255,0,0,0.15);
+    backdrop-filter: blur(10px);
+    animation: fadeIn 0.6s ease-out;
+}
+
+.topbar img{
+    width:50px;
+    height:50px;
+    border-radius:50%;
+}
+
+.topbar h2{
+    font-family:'Mitr', sans-serif;
+    font-size:18px;
+    font-weight:500;
+    color:#2b0000;
+}
+
+.back-link{
+    margin-left:auto;
+    color:#b30000;
+    text-decoration:none;
+    font-weight:500;
+    font-size:15px;
+}
+
+.back-link:hover{
+    text-decoration:underline;
+}
+
+.container{
+    position:relative;
+    z-index:1;
+    max-width:520px;
+    margin:50px auto;
+    padding:0 20px 60px;
+}
+
+.page-title{
+    text-align:center;
+    margin-bottom:30px;
+    opacity:0;
+    animation: fadeInUp 0.6s ease-out 0.1s forwards;
+}
+
+.page-title h1{
+    font-family:'Mitr', sans-serif;
+    font-size:28px;
+    color:#d90000;
+    font-weight:600;
+}
+
+.page-title p{
+    color:#8a2b2b;
+    margin-top:8px;
+}
+
+.check-card{
+    background:#ffffff;
+    border:1px solid rgba(255,0,0,0.15);
+    border-radius:20px;
+    padding:35px 40px;
+    box-shadow:0 8px 30px rgba(179,0,0,0.08);
+    opacity:0;
+    animation: fadeInUp 0.6s ease-out 0.2s forwards;
+}
+
+.form-group{
+    margin-bottom:8px;
+}
+
+label{
+    display:block;
+    font-size:14px;
+    color:#5a2020;
+    margin-bottom:6px;
+    font-weight:500;
+}
+
+input[type="text"]{
+    width:100%;
+    padding:14px 16px;
+    border-radius:10px;
+    border:1px solid #f0c9c9;
+    background:#fffafa;
+    color:#2b0000;
+    font-family:'Kanit', sans-serif;
+    font-size:17px;
+    letter-spacing:1px;
+    outline:none;
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+
+input:focus{
+    border-color:#ff2d2d;
+    box-shadow:0 0 0 3px rgba(255,45,45,0.12);
+    transform: translateY(-1px);
+}
+
+.error-msg{
+    display:none;
+    color:#ff2d2d;
+    font-size:12.5px;
+    margin-top:5px;
+}
+
+.form-group.invalid input{
+    border-color:#ff2d2d;
+    box-shadow:0 0 0 3px rgba(255,45,45,0.12);
+    animation: shake 0.4s ease;
+}
+
+.form-group.invalid .error-msg{
+    display:block;
+}
+
+.btn{
+    display:block;
+    width:100%;
+    margin-top:20px;
+    padding:14px;
+    border-radius:10px;
+    text-decoration:none;
+    font-weight:bold;
+    cursor:pointer;
+    border:none;
+    font-family:'Kanit', sans-serif;
+    font-size:16px;
+    position:relative;
+    overflow:hidden;
+    background:linear-gradient(#ff3b3b,#b00000);
+    color:white;
+    box-shadow:0 4px 15px rgba(179,0,0,0.3);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.btn:hover{
+    transform: translateY(-3px);
+}
+
+.btn:active{
+    transform: translateY(0);
+}
+
+.btn:disabled{
+    opacity:0.6;
+    cursor:not-allowed;
+    transform:none;
+}
+
+.btn .fa-spinner{
+    animation: spin 0.8s linear infinite;
+}
+
+.ripple{
+    position:absolute;
+    border-radius:50%;
+    background:rgba(255,255,255,0.55);
+    transform:scale(0);
+    animation: rippleEffect 0.6s ease-out;
+    pointer-events:none;
+}
+
+@keyframes rippleEffect{
+    to{ transform:scale(3); opacity:0; }
+}
+
+/* ---------- ผลลัพธ์การตรวจสอบ ---------- */
+.result-box{
+    display:none;
+    margin-top:25px;
+    border-radius:16px;
+    padding:25px;
+    text-align:center;
+    animation: popIn 0.35s ease-out;
+}
+
+.result-box.show{
+    display:block;
+}
+
+.result-box i{
+    font-size:46px;
+    margin-bottom:12px;
+    display:block;
+}
+
+.result-box h3{
+    font-family:'Mitr', sans-serif;
+    font-size:19px;
+    margin-bottom:8px;
+}
+
+.result-box p{
+    font-size:14px;
+    line-height:1.6;
+}
+
+.result-box .meta{
+    margin-top:14px;
+    padding-top:14px;
+    border-top:1px solid rgba(0,0,0,0.08);
+    font-size:13px;
+    text-align:left;
+}
+
+.result-box .meta div{
+    display:flex;
+    justify-content:space-between;
+    padding:4px 0;
+    color:#5a2020;
+}
+
+.result-box .meta div span:first-child{
+    color:#8a2b2b;
+}
+
+/* สถานะ: ผ่าน / อนุมัติแล้ว */
+.result-approved{
+    background:#f0fbf3;
+    border:1px solid #bdeccb;
+}
+.result-approved i, .result-approved h3{ color:#1e9e4b; }
+
+/* สถานะ: ไม่ผ่าน / ถูกปฏิเสธ */
+.result-rejected{
+    background:#fff1f1;
+    border:1px solid #ffc4c4;
+}
+.result-rejected i, .result-rejected h3{ color:#d90000; }
+
+/* สถานะ: รอดำเนินการ / กำลังตรวจสอบ */
+.result-pending{
+    background:#fff9e8;
+    border:1px solid #f5dfa0;
+}
+.result-pending i, .result-pending h3{ color:#c78a00; }
+
+/* ไม่พบข้อมูล */
+.result-notfound{
+    background:#f5f5f5;
+    border:1px solid #e0e0e0;
+}
+.result-notfound i, .result-notfound h3{ color:#777; }
+
+.result-box .result-action{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    margin-top:16px;
+    padding:10px 22px;
+    border-radius:10px;
+    background:linear-gradient(#ff3b3b,#b00000);
+    color:#fff;
+    text-decoration:none;
+    font-weight:600;
+    font-size:13.5px;
+    box-shadow:0 4px 14px rgba(179,0,0,0.3);
+    transition: transform 0.2s ease;
+}
+
+.result-box .result-action i{
+    font-size:16px;
+    display:inline-block;
+    margin-bottom:0;
+    color:#fff;
+}
+
+/* กล่องดาวน์โหลดเอกสาร (แสดงเมื่อคำร้องอนุมัติและมีไฟล์) */
+.result-box .download-box{
+    margin-top:18px;
+    padding-top:16px;
+    border-top:1px dashed rgba(30,158,75,0.4);
+}
+.result-box .download-box i{
+    font-size:16px;
+    display:inline-block;
+    margin-bottom:0;
+    color:#1e9e4b;
+}
+.download-title{ font-weight:600; color:#1e7a3e; margin-bottom:4px; }
+.download-hint{ font-size:13px; color:#555; margin-bottom:10px; }
+.download-row{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+.download-row input{
+    width:130px;
+    padding:10px 12px;
+    border:1px solid #bdeccb;
+    border-radius:10px;
+    font-family:'Kanit', sans-serif;
+    font-size:15px;
+    text-align:center;
+    letter-spacing:3px;
+    background:#fff;
+}
+.download-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:10px 20px;
+    border:none;
+    border-radius:10px;
+    background:linear-gradient(#2ecc71,#1e9e4b);
+    color:#fff;
+    font-family:'Kanit', sans-serif;
+    font-weight:600;
+    font-size:14px;
+    cursor:pointer;
+}
+.result-box .download-btn i{ color:#fff; }
+.download-btn:disabled{ opacity:0.6; cursor:wait; }
+.download-error{ color:#b30000; font-size:13px; margin-top:8px; min-height:1em; }
+
+/* ประวัติคำร้องทั้งหมด (อยู่นอก .result-box เพื่อไม่ให้ติดสไตล์ไอคอนใหญ่) */
+.history-box{
+    margin-top:18px;
+    padding:18px 20px;
+    border:1px solid rgba(179,0,0,0.15);
+    border-radius:16px;
+    background:#ffffff;
+    text-align:center;
+}
+.history-toggle{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:9px 18px;
+    border:1px solid #b30000;
+    border-radius:10px;
+    background:#fff;
+    color:#b30000;
+    font-family:'Kanit', sans-serif;
+    font-weight:600;
+    font-size:14px;
+    cursor:pointer;
+}
+.history-toggle:hover{ background:#fff1f1; }
+.history-toggle i{ font-size:14px; }
+.history-form{ display:none; margin-top:14px; }
+.history-hint{ font-size:13px; color:#666; margin-bottom:10px; line-height:1.6; }
+.history-list{ list-style:none; margin-top:16px; display:flex; flex-direction:column; gap:10px; }
+.history-count{ font-size:13px; color:#666; margin-top:14px; }
+.history-item{
+    border:1px solid #eee;
+    border-radius:12px;
+    padding:12px 14px;
+    text-align:left;
+    background:#fafafa;
+}
+.history-item .h-top{ display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+.history-item .h-ref{ font-family:'Mitr', sans-serif; font-size:14px; color:#2b0000; }
+.history-item .h-badge{ font-size:12px; font-weight:600; padding:3px 10px; border-radius:999px; }
+.h-badge.approved{ background:#e3f7ea; color:#1e7a3e; }
+.h-badge.rejected{ background:#fdeaea; color:#b30000; }
+.h-badge.processing{ background:#fff4d6; color:#8a6d1f; }
+.h-badge.pending{ background:#eeeeee; color:#555; }
+.history-item .h-type{ font-size:13.5px; margin-top:4px; }
+.history-item .h-meta{ font-size:12.5px; color:#777; margin-top:2px; }
+.history-item .h-note{ font-size:12.5px; color:#555; margin-top:4px; }
+.history-box .download-btn{ margin-top:8px; padding:7px 14px; font-size:13px; }
+.history-box .download-btn i{ color:#fff; font-size:13px; }
+.history-box .download-row{ margin-top:0; }
+.history-box .download-error{ text-align:center; }
+.history-item .download-error{ text-align:left; margin-top:4px; }
+.footer{
+    position:relative;
+    z-index:1;
+    text-align:center;
+    margin-top:40px;
+    color:#8a2b2b;
+    font-size:14px;
+}
+
+@media (max-width:600px){
+    .topbar{ padding:14px 18px; justify-content:center; }
+    .topbar h2{ font-size:15px; order:2; width:100%; text-align:center; }
+    .back-link{ margin-left:0; order:3; width:100%; text-align:center; }
+    .check-card{ padding:28px 22px; }
+}
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+
+<div class="topbar">
+    <img src="cmt-logo.png" alt="โลโก้วิทยาลัย">
+    <h2>วิทยาลัยเทคโนโลยีชลบุรี | ฝ่ายทะเบียน</h2>
+    <a href="index.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> กลับหน้าหลัก</a>
+</div>
+
+<div class="container">
+
+    <div class="page-title">
+        <h1>ตรวจสอบสถานะใบคำร้อง</h1>
+        <p>กรอกรหัสนักศึกษาเพื่อตรวจสอบสถานะคำร้องล่าสุดของคุณ</p>
+    </div>
+
+    <div class="check-card">
+
+        <form id="checkForm" novalidate>
+            <div class="form-group" id="group-studentid">
+                <label>รหัสนักศึกษา <span style="color:#ff2d2d">*</span></label>
+                <input type="text" id="studentid" placeholder="เช่น 69319010111" maxlength="11" inputmode="numeric">
+                <div class="error-msg">กรุณากรอกรหัสนักศึกษาให้ถูกต้อง (ตัวเลข 11 หลัก)</div>
+            </div>
+
+            <button type="submit" class="btn" id="checkBtn">
+                <span id="checkBtnText">ตรวจสอบสถานะ</span>
+            </button>
+        </form>
+
+        <div class="result-box" id="resultBox">
+            <i id="resultIcon" class="fa-solid"></i>
+            <h3 id="resultTitle"></h3>
+            <p id="resultText"></p>
+            <div class="meta" id="resultMeta"></div>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        🎓 ฝ่ายทะเบียน วิทยาลัยเทคโนโลยีชลบุรี | Graduate Request System
+    </div>
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const form         = document.getElementById('checkForm');
+    const studentIdInp = document.getElementById('studentid');
+    const checkBtn      = document.getElementById('checkBtn');
+    const checkBtnText   = document.getElementById('checkBtnText');
+    const resultBox      = document.getElementById('resultBox');
+    const resultIcon     = document.getElementById('resultIcon');
+    const resultTitle    = document.getElementById('resultTitle');
+    const resultText     = document.getElementById('resultText');
+    const resultMeta     = document.getElementById('resultMeta');
+
+    function showError() {
+        document.getElementById('group-studentid').classList.add('invalid');
+    }
+    function clearError() {
+        document.getElementById('group-studentid').classList.remove('invalid');
+    }
+
+    studentIdInp.addEventListener('input', function () {
+        studentIdInp.value = studentIdInp.value.replace(/[^0-9]/g, '');
+        clearError();
+    });
+
+    function renderResult(type, title, text, meta, actionHtml) {
+        removeExtraBoxes();
+
+        resultBox.className = 'result-box show result-' + type;
+
+        const icons = {
+            approved: 'fa-circle-check',
+            rejected: 'fa-circle-xmark',
+            pending:  'fa-clock',
+            notfound: 'fa-magnifying-glass'
+        };
+        resultIcon.className = 'fa-solid ' + icons[type];
+        resultTitle.textContent = title;
+        resultText.textContent = text;
+
+        resultMeta.innerHTML = '';
+        if (meta) {
+            Object.keys(meta).forEach(function (key) {
+                const row = document.createElement('div');
+                row.innerHTML = '<span>' + key + '</span><span>' + meta[key] + '</span>';
+                resultMeta.appendChild(row);
+            });
+        }
+
+        const oldAction = resultBox.querySelector('.result-action');
+        if (oldAction) oldAction.remove();
+        if (actionHtml) {
+            resultBox.insertAdjacentHTML('beforeend', actionHtml);
+        }
+    }
+
+    /* ---------- ดาวน์โหลดไฟล์เอกสาร (ใช้ร่วมกันทั้งกล่องดาวน์โหลดและรายการประวัติ) ---------- */
+    function requestDownload(ref, studentid, phone4) {
+        return fetch('download.php', {
+            method: 'POST',
+            body: new URLSearchParams({ ref: ref, studentid: studentid, phone4: phone4 })
+        })
+        .then(function (res) {
+            const type = res.headers.get('Content-Type') || '';
+            if (res.ok && type.indexOf('application/pdf') !== -1) {
+                return res.blob().then(function (blob) {
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = ref + '.pdf';
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+                    return { ok: true };
+                });
+            }
+            return res.json().then(function (d) {
+                return { ok: false, message: d.message || 'ไม่สามารถดาวน์โหลดเอกสารได้' };
+            });
+        })
+        .catch(function () {
+            return { ok: false, message: 'ไม่สามารถดาวน์โหลดได้ กรุณาลองใหม่อีกครั้ง' };
+        });
+    }
+
+    function escapeHtml(str) {
+        return String(str == null ? '' : str)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    /* ---------- กล่องดาวน์โหลดเอกสาร (ยืนยันด้วยเบอร์โทร 4 ตัวท้าย) ---------- */
+    function showDownload(ref, studentid) {
+        const box = document.createElement('div');
+        box.id = 'downloadBox';
+        box.className = 'download-box';
+        box.innerHTML =
+            '<p class="download-title"><i class="fa-solid fa-file-pdf"></i> เอกสารพร้อมให้ดาวน์โหลด</p>' +
+            '<p class="download-hint">กรอกเบอร์โทรศัพท์ 4 ตัวท้ายที่ใช้ยื่นคำร้อง เพื่อยืนยันตัวตน</p>' +
+            '<div class="download-row">' +
+                '<input type="text" id="phone4" inputmode="numeric" maxlength="4" placeholder="เช่น 1234" autocomplete="off">' +
+                '<button type="button" id="downloadBtn" class="download-btn"><i class="fa-solid fa-download"></i><span>ดาวน์โหลดเอกสาร</span></button>' +
+            '</div>' +
+            '<p class="download-error" id="downloadError"></p>';
+        resultBox.appendChild(box);
+
+        const phoneInp = box.querySelector('#phone4');
+        const btn      = box.querySelector('#downloadBtn');
+        const errBox   = box.querySelector('#downloadError');
+
+        phoneInp.addEventListener('input', function () {
+            phoneInp.value = phoneInp.value.replace(/[^0-9]/g, '');
+            errBox.textContent = '';
+        });
+
+        btn.addEventListener('click', function () {
+            const phone4 = phoneInp.value.trim();
+            if (!/^[0-9]{4}$/.test(phone4)) {
+                errBox.textContent = 'กรุณากรอกเบอร์โทรศัพท์ 4 ตัวท้ายให้ครบ 4 หลัก';
+                return;
+            }
+            errBox.textContent = '';
+            btn.disabled = true;
+            requestDownload(ref, studentid, phone4).then(function (r) {
+                if (!r.ok) errBox.textContent = r.message;
+                btn.disabled = false;
+            });
+        });
+    }
+
+    /* ---------- ประวัติคำร้องทั้งหมด (ยืนยันด้วยเบอร์โทร 4 ตัวท้าย) ---------- */
+    const statusText = {
+        approved:   'ผ่านการอนุมัติ',
+        rejected:   'ไม่ผ่าน',
+        processing: 'กำลังดำเนินการ',
+        pending:    'รอดำเนินการ'
+    };
+
+    function removeExtraBoxes() {
+        const dl = document.getElementById('downloadBox');
+        if (dl) dl.remove();
+        const hs = document.getElementById('historyBox');
+        if (hs) hs.remove();
+    }
+
+    function showHistoryBox(studentid) {
+        const hbox = document.createElement('div');
+        hbox.id = 'historyBox';
+        hbox.className = 'history-box';
+        hbox.innerHTML =
+            '<button type="button" class="history-toggle" id="historyToggle"><i class="fa-solid fa-clock-rotate-left"></i><span>ดูประวัติคำร้องทั้งหมด</span></button>' +
+            '<div class="history-form" id="historyForm">' +
+                '<p class="history-hint">กรอกเบอร์โทรศัพท์ 4 ตัวท้ายที่ใช้ยื่นคำร้อง เพื่อยืนยันตัวตน (จะแสดงคำร้องที่ยื่นด้วยเบอร์นี้)</p>' +
+                '<div class="download-row">' +
+                    '<input type="text" id="histPhone4" inputmode="numeric" maxlength="4" placeholder="เช่น 1234" autocomplete="off">' +
+                    '<button type="button" id="histBtn" class="download-btn"><i class="fa-solid fa-magnifying-glass"></i><span>ดูประวัติ</span></button>' +
+                '</div>' +
+                '<p class="download-error" id="histError"></p>' +
+                '<div id="histResult"></div>' +
+            '</div>';
+        resultBox.insertAdjacentElement('afterend', hbox);
+
+        const toggle   = hbox.querySelector('#historyToggle');
+        const form_    = hbox.querySelector('#historyForm');
+        const phoneInp = hbox.querySelector('#histPhone4');
+        const btn      = hbox.querySelector('#histBtn');
+        const errBox   = hbox.querySelector('#histError');
+        const resultEl = hbox.querySelector('#histResult');
+
+        toggle.addEventListener('click', function () {
+            const open = form_.style.display === 'block';
+            form_.style.display = open ? 'none' : 'block';
+            if (!open) phoneInp.focus();
+        });
+
+        phoneInp.addEventListener('input', function () {
+            phoneInp.value = phoneInp.value.replace(/[^0-9]/g, '');
+            errBox.textContent = '';
+        });
+        phoneInp.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') { e.preventDefault(); btn.click(); }
+        });
+
+        btn.addEventListener('click', function () {
+            const phone4 = phoneInp.value.trim();
+            if (!/^[0-9]{4}$/.test(phone4)) {
+                errBox.textContent = 'กรุณากรอกเบอร์โทรศัพท์ 4 ตัวท้ายให้ครบ 4 หลัก';
+                return;
+            }
+            errBox.textContent = '';
+            resultEl.innerHTML = '';
+            btn.disabled = true;
+
+            fetch('history.php', {
+                method: 'POST',
+                body: new URLSearchParams({ studentid: studentid, phone4: phone4 })
+            })
+            .then(function (res) { return res.json(); })
+            .then(function (data) {
+                if (!data.success) {
+                    errBox.textContent = data.message || 'ไม่สามารถดึงประวัติคำร้องได้';
+                    return;
+                }
+                renderHistory(resultEl, data.items, studentid, phone4);
+            })
+            .catch(function () {
+                errBox.textContent = 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาลองใหม่อีกครั้ง';
+            })
+            .finally(function () {
+                btn.disabled = false;
+            });
+        });
+    }
+
+    function renderHistory(container, items, studentid, phone4) {
+        container.innerHTML = '<p class="history-count">พบคำร้อง ' + items.length + ' รายการ</p>';
+        const list = document.createElement('ul');
+        list.className = 'history-list';
+
+        items.forEach(function (it) {
+            const status = statusText[it.status] ? it.status : 'pending';
+            const li = document.createElement('li');
+            li.className = 'history-item';
+            li.innerHTML =
+                '<div class="h-top">' +
+                    '<span class="h-ref">' + escapeHtml(it.ref_number) + '</span>' +
+                    '<span class="h-badge ' + status + '">' + statusText[status] + '</span>' +
+                '</div>' +
+                '<div class="h-type">' + escapeHtml(it.request_type) + '</div>' +
+                '<div class="h-meta">ยื่นเมื่อ ' + escapeHtml(it.created_at) + '</div>' +
+                (it.status_note ? '<div class="h-note">' + escapeHtml(it.status_note) + '</div>' : '');
+
+            if (it.status === 'approved' && it.has_file) {
+                const dlBtn = document.createElement('button');
+                dlBtn.type = 'button';
+                dlBtn.className = 'download-btn';
+                dlBtn.innerHTML = '<i class="fa-solid fa-download"></i><span>ดาวน์โหลดเอกสาร</span>';
+                const err = document.createElement('p');
+                err.className = 'download-error';
+                dlBtn.addEventListener('click', function () {
+                    err.textContent = '';
+                    dlBtn.disabled = true;
+                    requestDownload(it.ref_number, studentid, phone4).then(function (r) {
+                        if (!r.ok) err.textContent = r.message;
+                        dlBtn.disabled = false;
+                    });
+                });
+                li.appendChild(dlBtn);
+                li.appendChild(err);
+            }
+            list.appendChild(li);
+        });
+        container.appendChild(list);
+    }
+
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const studentid = studentIdInp.value.trim();
+        if (!/^[0-9]{11}$/.test(studentid)) {
+            showError();
+            return;
+        }
+        clearError();
+
+        resultBox.classList.remove('show');
+        removeExtraBoxes();
+        checkBtn.disabled = true;
+        checkBtnText.innerHTML = '<i class="fa-solid fa-spinner"></i> กำลังตรวจสอบ...';
+
+        fetch('check_status.php?studentid=' + encodeURIComponent(studentid))
+            .then(function (res) { return res.json(); })
+            .then(function (data) {
+                checkBtn.disabled = false;
+                checkBtnText.textContent = 'ตรวจสอบสถานะ';
+
+                if (!data.found) {
+                    renderResult(
+                        'notfound',
+                        'ไม่พบข้อมูลคำร้อง',
+                        'ไม่พบคำร้องที่ยื่นไว้ด้วยรหัสนักศึกษานี้ กรุณาตรวจสอบรหัสนักศึกษาอีกครั้ง หรือยื่นคำร้องใหม่',
+                        null,
+                        '<a href="request.html" class="result-action"><i class="fa-solid fa-file-signature"></i> ยื่นคำร้องใหม่</a>'
+                    );
+                    return;
+                }
+
+                const meta = {
+                    'เลขที่คำร้อง': data.ref_number,
+                    'ประเภทคำร้อง': data.request_type,
+                    'วันที่ยื่น': data.created_at
+                };
+
+                if (data.status === 'approved') {
+                    renderResult('approved', 'ผ่านการอนุมัติ',
+                        data.status_note || 'คำร้องของคุณผ่านการตรวจสอบและอนุมัติเรียบร้อยแล้ว', meta);
+                    if (data.has_file) {
+                        showDownload(data.ref_number, studentid);
+                    }
+                } else if (data.status === 'rejected') {
+                    renderResult('rejected', 'ไม่ผ่าน',
+                        data.status_note || 'คำร้องของคุณไม่ผ่านการตรวจสอบ กรุณาติดต่อฝ่ายทะเบียนเพื่อขอรายละเอียดเพิ่มเติม', meta);
+                } else if (data.status === 'processing') {
+                    renderResult('pending', 'กำลังดำเนินการตรวจสอบ',
+                        data.status_note || 'เจ้าหน้าที่กำลังตรวจสอบคำร้องของคุณ กรุณารอผลอีกครั้ง', meta);
+                } else {
+                    renderResult('pending', 'รอดำเนินการ',
+                        data.status_note || 'คำร้องของคุณอยู่ในคิวรอการตรวจสอบจากเจ้าหน้าที่', meta);
+                }
+
+                showHistoryBox(studentid);
+            })
+            .catch(function () {
+                checkBtn.disabled = false;
+                checkBtnText.textContent = 'ตรวจสอบสถานะ';
+                renderResult('notfound', 'เกิดข้อผิดพลาด', 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาลองใหม่อีกครั้ง');
+            });
+    });
+
+});
+</script>
+
+</body>
+</html>

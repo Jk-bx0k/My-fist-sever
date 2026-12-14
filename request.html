@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แบบฟอร์มขอยื่นคำร้องใบจบการศึกษา</title>
+<link rel="icon" type="image/png" href="cmt-logo.png">
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Mitr:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: 'Kanit', 'Segoe UI', sans-serif;
+}
+
+body{
+    background: linear-gradient(135deg,#ffffff,#fff5f5,#ffe9e9);
+    min-height:100vh;
+    color:#2b0000;
+    overflow-x:hidden;
+    position:relative;
+}
+
+body::before{
+    content:"";
+    position:absolute;
+    width:400px;
+    height:400px;
+    background:rgba(255,0,0,0.12);
+    border-radius:50%;
+    top:-150px;
+    left:-100px;
+    filter: blur(120px);
+    animation: blobMove1 12s ease-in-out infinite;
+}
+
+body::after{
+    content:"";
+    position:absolute;
+    width:400px;
+    height:400px;
+    background:rgba(255,0,0,0.12);
+    border-radius:50%;
+    bottom:-150px;
+    right:-100px;
+    filter: blur(120px);
+    animation: blobMove2 14s ease-in-out infinite;
+}
+
+@keyframes blobMove1{
+    0%,100%{ transform: translate(0,0) scale(1); }
+    50%{ transform: translate(60px,40px) scale(1.15); }
+}
+
+@keyframes blobMove2{
+    0%,100%{ transform: translate(0,0) scale(1); }
+    50%{ transform: translate(-50px,-30px) scale(1.1); }
+}
+
+@keyframes fadeInUp{
+    from{ opacity:0; transform: translateY(20px); }
+    to{ opacity:1; transform: translateY(0); }
+}
+
+@keyframes fadeIn{
+    from{ opacity:0; }
+    to{ opacity:1; }
+}
+
+@keyframes popIn{
+    from{ opacity:0; transform: scale(0.85); }
+    to{ opacity:1; transform: scale(1); }
+}
+
+@keyframes shake{
+    10%,90%{ transform: translateX(-1px); }
+    20%,80%{ transform: translateX(2px); }
+    30%,50%,70%{ transform: translateX(-4px); }
+    40%,60%{ transform: translateX(4px); }
+}
+
+@media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; }
+}
+
+.topbar{
+    position:relative;
+    z-index:1;
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px 15px;
+    padding:16px 40px;
+    background:#ffffffcc;
+    border-bottom:1px solid rgba(255,0,0,0.15);
+    backdrop-filter: blur(10px);
+    animation: fadeIn 0.6s ease-out;
+}
+
+.topbar img{
+    width:50px;
+    height:50px;
+    border-radius:50%;
+    transition: transform 0.4s ease;
+}
+
+.topbar img:hover{
+    transform: rotate(360deg);
+}
+
+.topbar h2{
+    font-family:'Mitr', sans-serif;
+    font-size:18px;
+    font-weight:500;
+    color:#2b0000;
+}
+
+.back-link{
+    margin-left:auto;
+    color:#b30000;
+    text-decoration:none;
+    font-weight:500;
+    font-size:15px;
+}
+
+.back-link:hover{
+    text-decoration:underline;
+}
+
+.container{
+    position:relative;
+    z-index:1;
+    max-width:700px;
+    margin:40px auto;
+    padding:0 20px 60px;
+}
+
+.page-title{
+    text-align:center;
+    margin-bottom:30px;
+    opacity:0;
+    animation: fadeInUp 0.6s ease-out 0.1s forwards;
+}
+
+.page-title h1{
+    font-family:'Mitr', sans-serif;
+    font-size:28px;
+    color:#d90000;
+    font-weight:600;
+}
+
+.page-title p{
+    color:#8a2b2b;
+    margin-top:8px;
+}
+
+.form-card{
+    background:#ffffff;
+    border:1px solid rgba(255,0,0,0.15);
+    border-radius:20px;
+    padding:35px 40px;
+    box-shadow:0 8px 30px rgba(179,0,0,0.08);
+    opacity:0;
+    animation: fadeInUp 0.6s ease-out 0.2s forwards;
+}
+
+.section-title{
+    font-family:'Mitr', sans-serif;
+    color:#b30000;
+    font-size:16px;
+    font-weight:500;
+    margin:25px 0 15px;
+    padding-bottom:8px;
+    border-bottom:2px solid #ffdcdc;
+}
+
+.section-title:first-child{
+    margin-top:0;
+}
+
+.form-group{
+    margin-bottom:18px;
+}
+
+.form-row{
+    display:flex;
+    gap:20px;
+}
+
+.form-row .form-group{
+    flex:1;
+}
+
+label{
+    display:block;
+    font-size:14px;
+    color:#5a2020;
+    margin-bottom:6px;
+    font-weight:500;
+}
+
+label .required{
+    color:#ff2d2d;
+}
+
+input[type="text"],
+input[type="tel"],
+input[type="email"],
+select,
+textarea{
+    width:100%;
+    padding:12px 14px;
+    border-radius:10px;
+    border:1px solid #f0c9c9;
+    background:#fffafa;
+    color:#2b0000;
+    font-family:'Kanit', sans-serif;
+    font-size:15px;
+    outline:none;
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+
+input:focus,
+select:focus,
+textarea:focus{
+    border-color:#ff2d2d;
+    box-shadow:0 0 0 3px rgba(255,45,45,0.12);
+    transform: translateY(-1px);
+}
+
+select:disabled{
+    background:#f4f4f4;
+    color:#a08a8a;
+    cursor:not-allowed;
+}
+
+textarea{
+    resize:vertical;
+    min-height:80px;
+}
+
+.upload-box{
+    border:2px dashed #f0b3b3;
+    border-radius:12px;
+    padding:25px;
+    text-align:center;
+    color:#a05050;
+    background:#fff8f8;
+    cursor:pointer;
+    transition:0.25s;
+}
+
+.upload-box:hover{
+    border-color:#ff2d2d;
+    background:#fff0f0;
+    transform: translateY(-2px);
+}
+
+.upload-box i{
+    font-size:28px;
+    color:#ff2d2d;
+    margin-bottom:8px;
+    display:block;
+}
+
+.upload-hint{
+    font-size:12px;
+    color:#b08080;
+    margin-top:6px;
+}
+
+.checkbox-row{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    margin-top:20px;
+    font-size:14px;
+    color:#5a2020;
+}
+
+.checkbox-row input{
+    margin-top:3px;
+}
+
+.actions{
+    display:flex;
+    justify-content:center;
+    gap:15px;
+    margin-top:30px;
+}
+
+.btn{
+    display:inline-block;
+    padding:13px 35px;
+    border-radius:10px;
+    text-decoration:none;
+    font-weight:bold;
+    cursor:pointer;
+    border:none;
+    font-family:'Kanit', sans-serif;
+    font-size:15px;
+    position:relative;
+    overflow:hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn:hover{
+    transform: translateY(-3px);
+}
+
+.btn:active{
+    transform: translateY(0);
+}
+
+.ripple{
+    position:absolute;
+    border-radius:50%;
+    background:rgba(255,255,255,0.55);
+    transform:scale(0);
+    animation: rippleEffect 0.6s ease-out;
+    pointer-events:none;
+}
+
+@keyframes rippleEffect{
+    to{ transform:scale(3); opacity:0; }
+}
+
+.btn-primary{
+    background:linear-gradient(#ff3b3b,#b00000);
+    color:white;
+    box-shadow:0 4px 15px rgba(179,0,0,0.3);
+}
+
+.btn-secondary{
+    background:#f5f5f5;
+    color:#555;
+}
+
+.footer{
+    position:relative;
+    z-index:1;
+    text-align:center;
+    margin-top:40px;
+    color:#8a2b2b;
+    font-size:14px;
+    padding-bottom:20px;
+}
+
+.error-msg{
+    display:none;
+    color:#ff2d2d;
+    font-size:12.5px;
+    margin-top:5px;
+}
+
+.form-group.invalid input,
+.form-group.invalid select,
+.form-group.invalid .upload-box{
+    border-color:#ff2d2d;
+    box-shadow:0 0 0 3px rgba(255,45,45,0.12);
+    animation: shake 0.4s ease;
+}
+
+.form-group.invalid .error-msg{
+    display:block;
+}
+
+.char-count{
+    text-align:right;
+    font-size:12px;
+    color:#b08080;
+    margin-top:4px;
+}
+
+.upload-box.has-file{
+    border-style:solid;
+    border-color:#2ecc71;
+    background:#f3fff6;
+}
+
+.upload-box.has-file i{
+    color:#2ecc71;
+}
+
+.file-name{
+    margin-top:8px;
+    font-size:13px;
+    color:#2b0000;
+    font-weight:500;
+    word-break:break-all;
+    animation: popIn 0.3s ease-out;
+}
+
+.file-name .remove-file{
+    color:#ff2d2d;
+    margin-left:8px;
+    cursor:pointer;
+    text-decoration:underline;
+}
+
+.btn-primary:disabled{
+    opacity:0.5;
+    cursor:not-allowed;
+    box-shadow:none;
+}
+
+/* ---------- ตัวบอกความคืบหน้าของฟอร์ม ---------- */
+.steps{
+    display:flex;
+    justify-content:center;
+    gap:0;
+    margin-bottom:28px;
+    opacity:0;
+    animation: fadeInUp 0.6s ease-out 0.15s forwards;
+}
+
+.step{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.step:not(:last-child)::after{
+    content:"";
+    width:36px;
+    height:2px;
+    background:#f0d5d5;
+    margin:0 10px;
+    transition: background 0.3s ease;
+}
+
+.step.done:not(:last-child)::after{
+    background:#2ecc71;
+}
+
+.step .dot{
+    width:32px;
+    height:32px;
+    min-width:32px;
+    border-radius:50%;
+    background:#fff;
+    border:2px solid #f0c9c9;
+    color:#b08080;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:13px;
+    font-weight:600;
+    font-family:'Mitr', sans-serif;
+    transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+.step .label{
+    font-size:12.5px;
+    color:#a05050;
+    font-weight:500;
+    transition: color 0.3s ease;
+    display:none;
+}
+
+.step.active .dot{
+    background:linear-gradient(#ff3b3b,#b00000);
+    border-color:transparent;
+    color:#fff;
+    box-shadow:0 4px 12px rgba(179,0,0,0.35);
+}
+
+.step.active .label{ color:#b30000; }
+
+.step.done .dot{
+    background:#2ecc71;
+    border-color:transparent;
+    color:#fff;
+}
+
+.step.done .dot i{ font-size:13px; }
+
+@media (min-width:640px){
+    .step .label{ display:block; }
+}
+
+@media (max-width:600px){
+    .topbar{ padding:14px 18px; justify-content:center; }
+    .topbar h2{ font-size:15px; order:2; width:100%; text-align:center; }
+    .back-link{ margin-left:0; order:3; width:100%; text-align:center; }
+    .form-card{ padding:28px 20px; }
+    .form-row{ flex-direction:column; gap:0; }
+}
+
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+
+<div class="topbar">
+    <img src="cmt-logo.png" alt="โลโก้วิทยาลัย">
+    <h2>วิทยาลัยเทคโนโลยีชลบุรี | ฝ่ายทะเบียน</h2>
+    <a href="index.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> กลับหน้าหลัก</a>
+</div>
+
+<div class="container request-page">
+
+    <div class="steps" id="stepsBar"><div class="step" data-step="1"><div class="dot">1</div><div class="label">ข้อมูลส่วนบุคคล</div></div><div class="step" data-step="2"><div class="dot">2</div><div class="label">ข้อมูลการศึกษา</div></div><div class="step" data-step="3"><div class="dot">3</div><div class="label">ข้อมูลการติดต่อ</div></div><div class="step" data-step="4"><div class="dot">4</div><div class="label">รายละเอียดคำร้อง</div></div><div class="step" data-step="5"><div class="dot">5</div><div class="label">เอกสารแนบ</div></div></div>
+    <form class="form-card" id="requestForm" novalidate>
+<div class="form-head"><div class="form-head-icon"><i class="fa-solid fa-file-signature"></i></div><div><h1 class="form-head-title">แบบฟอร์มขอยื่นคำร้อง</h1><p class="form-head-desc">ใบจบการศึกษา — กรุณากรอกข้อมูลให้ครบถ้วนและแนบเอกสารให้ชัดเจน</p></div></div>
+
+        <div class="section-title" data-section="1"><span class="st-icon"><i class="fa-solid fa-user"></i></span>ข้อมูลส่วนบุคคล</div>
+
+        <div class="form-row">
+            <div class="form-group" id="group-fullname">
+                <label>ชื่อ - นามสกุล <span class="required">*</span></label>
+                <input type="text" id="fullname" placeholder="เช่น สมชาย ใจดี">
+                <div class="error-msg">กรุณากรอกชื่อ-นามสกุล</div>
+            </div>
+            <div class="form-group" id="group-studentid">
+                <label>รหัสนักศึกษา <span class="required">*</span></label>
+                <input type="text" id="studentid" placeholder="เช่น 69319010111" maxlength="11">
+                <div class="error-msg">กรุณากรอกรหัสนักศึกษาให้ถูกต้อง (ตัวเลข 11 หลัก)</div>
+            </div>
+        </div>
+
+        <div class="section-title" data-section="2"><span class="st-icon"><i class="fa-solid fa-graduation-cap"></i></span>ข้อมูลการศึกษา</div>
+        <div class="form-row">
+            <div class="form-group" id="group-level">
+                <label>ระดับการศึกษา <span class="required">*</span></label>
+                <select id="level">
+                    <option value="">-- เลือกระดับ --</option>
+                    <option>ปวช.</option>
+                    <option>ปวส.</option>
+                </select>
+                <div class="error-msg">กรุณาเลือกระดับการศึกษา</div>
+            </div>
+            <div class="form-group" id="group-category">
+                <label>ประเภทวิชา <span class="required">*</span></label>
+                <select id="category" disabled>
+                    <option value="">-- เลือกระดับการศึกษาก่อน --</option>
+                </select>
+                <div class="error-msg">กรุณาเลือกประเภทวิชา</div>
+            </div>
+        </div>
+
+        <div class="form-group" id="group-major">
+            <label>สาขาวิชา <span class="required">*</span></label>
+            <select id="major" disabled>
+                <option value="">-- เลือกประเภทวิชาก่อน --</option>
+            </select>
+            <div class="error-msg">กรุณาเลือกสาขาวิชา</div>
+        </div>
+
+        <div class="section-title" data-section="3"><span class="st-icon"><i class="fa-solid fa-address-book"></i></span>ข้อมูลการติดต่อ</div>
+        <div class="form-row"><div class="form-group" id="group-phone"><label>เบอร์โทรศัพท์ <span class="required">*</span></label><input type="tel" id="phone" placeholder="เช่น 0812345678" maxlength="12" inputmode="tel" autocomplete="tel"><div class="error-msg">กรุณากรอกเบอร์โทรศัพท์ 10 หลักให้ถูกต้อง</div></div><div class="form-group" id="group-email"><label>อีเมล <span class="optional">(ไม่บังคับ)</span></label><input type="email" id="email" placeholder="เช่น name@example.com" autocomplete="email"><div class="error-msg">รูปแบบอีเมลไม่ถูกต้อง</div></div></div>
+        <div class="section-title" data-section="4"><span class="st-icon"><i class="fa-solid fa-file-lines"></i></span>รายละเอียดคำร้อง</div>
+
+        <div class="form-group" id="group-type">
+            <label>ประเภทคำร้องที่ขอยื่น <span class="required">*</span></label>
+            <select id="reqtype">
+                <option value="">-- เลือกประเภท --</option>
+                <option>ขอใบรับรองสำเร็จการศึกษา</option>
+                <option>ขอใบประกาศนียบัตร (ฉบับจริง)</option>
+                <option>ขอใบแทนใบประกาศนียบัตร (กรณีสูญหาย)</option>
+                <option>ขอใบระเบียนผลการเรียน (Transcript)</option>
+            </select>
+            <div class="error-msg">กรุณาเลือกประเภทคำร้อง</div>
+        </div>
+
+        <div class="form-group">
+            <label>หมายเหตุเพิ่มเติม (ถ้ามี เช่น จำนวนฉบับที่ต้องการ, เหตุผลที่ขอ, ปีการศึกษาที่จบ)</label>
+            <textarea id="note" maxlength="300" placeholder="เช่น จำนวนฉบับที่ต้องการ เหตุผลที่ขอ หรือข้อมูลอื่นที่ต้องการแจ้งเจ้าหน้าที่"></textarea>
+            <div class="char-count"><span id="noteCount">0</span>/300</div>
+        </div>
+
+        <div class="section-title" data-section="5"><span class="st-icon"><i class="fa-solid fa-paperclip"></i></span>เอกสารประกอบการยื่นคำร้อง</div>
+
+        <div class="form-group" id="group-file">
+            <label>สำเนาบัตรประชาชน / สำเนาทะเบียนบ้าน <span class="required">*</span></label>
+            <div class="upload-box" id="uploadBox">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <span id="uploadLabel">คลิกเพื่ออัปโหลดไฟล์ หรือ ลากไฟล์มาวางที่นี่</span>
+                <div class="upload-hint">รองรับไฟล์ PDF, JPG, PNG ขนาดไม่เกิน 5MB</div>
+                <div class="file-name" id="fileName" style="display:none;"></div>
+            </div>
+            <input type="file" id="fileInput" accept=".pdf,.jpg,.jpeg,.png" hidden>
+            <div class="error-msg">กรุณาแนบไฟล์เอกสาร (PDF/JPG/PNG ไม่เกิน 5MB)</div>
+        </div>
+
+        <div class="checkbox-row">
+            <input type="checkbox" id="confirm">
+            <label for="confirm">ข้าพเจ้าขอรับรองว่าข้อมูลที่กรอกข้างต้นเป็นความจริงทุกประการ</label>
+        </div>
+
+        <div class="actions">
+            <button type="button" class="btn btn-secondary" id="resetBtn">ยกเลิก</button>
+            <button type="submit" class="btn btn-primary" id="submitBtn">ยื่นคำร้อง</button>
+        </div>
+
+    </form>
+
+    <div class="footer">
+        🎓 ฝ่ายทะเบียน วิทยาลัยเทคโนโลยีชลบุรี | Graduate Request System
+    </div>
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const form         = document.getElementById('requestForm');
+    const fileInput     = document.getElementById('fileInput');
+    const uploadBox      = document.getElementById('uploadBox');
+    const uploadLabel    = document.getElementById('uploadLabel');
+    const fileNameBox    = document.getElementById('fileName');
+    const noteField       = document.getElementById('note');
+    const noteCount       = document.getElementById('noteCount');
+    const submitBtn       = document.getElementById('submitBtn');
+    const resetBtn        = document.getElementById('resetBtn');
+
+    const levelSelect     = document.getElementById('level');
+    const categorySelect  = document.getElementById('category');
+    const majorSelect     = document.getElementById('major');
+
+    let selectedFile = null;
+
+    /* ---------- โครงสร้างข้อมูล ระดับ -> ประเภทวิชา -> สาขาวิชา ---------- */
+    const majorData = {
+  'ปวช.': {
+    'บริหารธุรกิจ': [
+      'สาขาวิชาการบัญชี',
+      'สาขาวิชาการตลาด',
+      'สาขาวิชาคอมพิวเตอร์ธุรกิจ',
+      'สาขาวิชาธุรกิจค้าปลีก',
+      'สาขาวิชาภาษาต่างประเทศธุรกิจบริการ',
+      'สาขาวิชาธุรกิจสถานพยาบาล',
+      'สาขาวิชาเทคโนโลยีธุรกิจดิจิทัล',
+    ],
+    'อุตสาหกรรมโลจิสติกส์': [
+      'สาขาวิชาโลจิสติกส์',
+    ],
+    'อุตสาหกรรมท่องเที่ยว': [
+      'สาขาวิชาการท่องเที่ยว',
+    ],
+    'อุตสาหกรรม': [
+      'สาขาวิชาช่างยนต์',
+      'สาขาวิชาช่างไฟฟ้า',
+      'สาขาวิชาเมคคาทรอนิกส์และหุ่นยนต์',
+      'สาขาวิชายานยนต์ไฟฟ้า',
+      'สาขาวิชาอิเล็กทรอนิกส์',
+    ],
+  },
+  'ปวส.': {
+    'บริหารธุรกิจ': [
+      'สาขาวิชาการบัญชี',
+      'สาขาวิชาการตลาด',
+      'สาขาวิชาการจัดการธุรกิจ',
+      'สาขาวิชาธุรกิจการค้าระหว่างประเทศ',
+      'สาขาวิชาการจัดการธุรกิจค้าปลีก',
+      'สาขาวิชาภาษาและการจัดการธุรกิจระหว่างประเทศ',
+      'สาขาวิชาธุรกิจสถานพยาบาล',
+      'สาขาวิชาเทคโนโลยีธุรกิจดิจิทัล',
+    ],
+    'อุตสาหกรรมดิจิทัลและเทคโนโลยีสารสนเทศ': [
+      'สาขาวิชาเทคโนโลยีสารสนเทศ',
+    ],
+    'อุตสาหกรรมโลจิสติกส์': [
+      'สาขาวิชาการจัดการโลจิสติกส์และซัพพลายเชน',
+    ],
+    'อุตสาหกรรมท่องเที่ยว': [
+      'สาขาวิชาการท่องเที่ยว',
+    ],
+    'อุตสาหกรรม': [
+      'สาขาวิชาเทคนิคเครื่องกล',
+      'สาขาวิชาไฟฟ้า',
+      'สาขาวิชาเทคนิคอุตสาหกรรม',
+      'สาขาวิชาเมคคาทรอนิกส์และหุ่นยนต์',
+      'สาขาวิชาเทคนิคยานยนต์ไฟฟ้า',
+    ],
+  },
+};
+
+    /* ---------- เมื่อเลือกระดับการศึกษา ให้เติมตัวเลือก "ประเภทวิชา" ---------- */
+    levelSelect.addEventListener('change', function () {
+        const level = levelSelect.value;
+
+        categorySelect.innerHTML = '';
+        majorSelect.innerHTML = '';
+
+        if (level && majorData[level]) {
+            categorySelect.disabled = false;
+            categorySelect.innerHTML = '<option value="">-- เลือกประเภทวิชา --</option>';
+            Object.keys(majorData[level]).forEach(function (cat) {
+                const opt = document.createElement('option');
+                opt.value = cat;
+                opt.textContent = cat;
+                categorySelect.appendChild(opt);
+            });
+        } else {
+            categorySelect.disabled = true;
+            categorySelect.innerHTML = '<option value="">-- เลือกระดับการศึกษาก่อน --</option>';
+        }
+
+        majorSelect.disabled = true;
+        majorSelect.innerHTML = '<option value="">-- เลือกประเภทวิชาก่อน --</option>';
+
+        clearError('group-level');
+        clearError('group-category');
+        clearError('group-major');
+    });
+
+    /* ---------- เมื่อเลือกประเภทวิชา ให้เติมตัวเลือก "สาขาวิชา" ---------- */
+    categorySelect.addEventListener('change', function () {
+        const level = levelSelect.value;
+        const category = categorySelect.value;
+
+        majorSelect.innerHTML = '';
+
+        if (level && category && majorData[level] && majorData[level][category]) {
+            majorSelect.disabled = false;
+            majorSelect.innerHTML = '<option value="">-- เลือกสาขาวิชา --</option>';
+            majorData[level][category].forEach(function (m) {
+                const opt = document.createElement('option');
+                opt.value = m;
+                opt.textContent = m;
+                majorSelect.appendChild(opt);
+            });
+        } else {
+            majorSelect.disabled = true;
+            majorSelect.innerHTML = '<option value="">-- เลือกประเภทวิชาก่อน --</option>';
+        }
+
+        clearError('group-category');
+        clearError('group-major');
+    });
+
+    majorSelect.addEventListener('change', function () {
+        clearError('group-major');
+    });
+
+    /* ---------- ข้อความตัวอย่างในช่องหมายเหตุ เปลี่ยนตามประเภทคำร้อง ---------- */
+    (function () {
+        var NOTE_HINT = {
+            'ขอใบรับรองสำเร็จการศึกษา': 'เช่น ระบุหน่วยงานที่ต้องการนำไปยื่น และจำนวนฉบับที่ต้องการ (ถ้ามี)',
+            'ขอใบประกาศนียบัตร (ฉบับจริง)': 'เช่น ปีการศึกษาที่สำเร็จการศึกษา และช่องทางที่สะดวกรับเอกสาร (ถ้ามี)',
+            'ขอใบแทนใบประกาศนียบัตร (กรณีสูญหาย)': 'เช่น ระบุสาเหตุและวันที่โดยประมาณที่เอกสารสูญหาย',
+            'ขอใบระเบียนผลการเรียน (Transcript)': 'เช่น ระบุจำนวนฉบับที่ต้องการ และวัตถุประสงค์ที่นำไปใช้'
+        };
+        var DEFAULT_HINT = 'เช่น จำนวนฉบับที่ต้องการ เหตุผลที่ขอ หรือข้อมูลอื่นที่ต้องการแจ้งเจ้าหน้าที่';
+        var rt = document.getElementById('reqtype'), nt = document.getElementById('note');
+        function setHint() { nt.placeholder = NOTE_HINT[rt.value] || DEFAULT_HINT; }
+        rt.addEventListener('change', setHint);
+        if (rt.form) rt.form.addEventListener('reset', function () { setTimeout(setHint, 0); });
+        setHint();
+    })();
+
+    /* ---------- ตัวนับตัวอักษรของหมายเหตุ ---------- */
+    noteField.addEventListener('input', function () {
+        noteCount.textContent = noteField.value.length;
+    });
+
+    /* ---------- คลิกที่กล่องเพื่อเลือกไฟล์ ---------- */
+    uploadBox.addEventListener('click', function () {
+        fileInput.click();
+    });
+
+    /* ---------- รองรับการลากไฟล์มาวาง (Drag & Drop) ---------- */
+    uploadBox.addEventListener('dragover', function (e) {
+        e.preventDefault();
+        uploadBox.style.background = '#fff0f0';
+    });
+
+    uploadBox.addEventListener('dragleave', function () {
+        uploadBox.style.background = '';
+    });
+
+    uploadBox.addEventListener('drop', function (e) {
+        e.preventDefault();
+        uploadBox.style.background = '';
+        if (e.dataTransfer.files.length) {
+            handleFile(e.dataTransfer.files[0]);
+        }
+    });
+
+    fileInput.addEventListener('change', function () {
+        if (fileInput.files.length) {
+            handleFile(fileInput.files[0]);
+        }
+    });
+
+    function handleFile(file) {
+        const allowedTypes = ['application/pdf', 'image/jpeg', 'image/png'];
+        const maxSize = 5 * 1024 * 1024; // 5MB
+
+        if (!allowedTypes.includes(file.type)) {
+            alert('รองรับเฉพาะไฟล์ PDF, JPG, PNG เท่านั้น');
+            fileInput.value = '';
+            return;
+        }
+        if (file.size > maxSize) {
+            alert('ขนาดไฟล์ต้องไม่เกิน 5MB');
+            fileInput.value = '';
+            return;
+        }
+
+        selectedFile = file;
+        uploadBox.classList.add('has-file');
+        uploadLabel.style.display = 'none';
+        fileNameBox.style.display = 'block';
+        fileNameBox.innerHTML =
+            '<i class="fa-solid fa-file-circle-check"></i> ' + file.name +
+            ' (' + (file.size / 1024).toFixed(0) + ' KB)' +
+            ' <span class="remove-file" id="removeFile">ลบไฟล์</span>';
+
+        document.getElementById('removeFile').addEventListener('click', function (e) {
+            e.stopPropagation();
+            removeFile();
+        });
+
+        clearError('group-file');
+    }
+
+    function removeFile() {
+        selectedFile = null;
+        fileInput.value = '';
+        uploadBox.classList.remove('has-file');
+        uploadLabel.style.display = 'inline';
+        fileNameBox.style.display = 'none';
+        fileNameBox.innerHTML = '';
+    }
+
+    /* ---------- ฟังก์ชันช่วยแสดง/ล้าง error ---------- */
+    function showError(groupId) {
+        document.getElementById(groupId).classList.add('invalid');
+    }
+
+    function clearError(groupId) {
+        document.getElementById(groupId).classList.remove('invalid');
+    }
+
+    /* ---------- Validation แบบ real-time เมื่อพิมพ์ ---------- */
+    ['fullname', 'studentid', 'phone', 'email'].forEach(function (id) {
+        document.getElementById(id).addEventListener('input', function () {
+            clearError('group-' + id);
+        });
+    });
+    ['reqtype'].forEach(function (id) {
+        document.getElementById(id).addEventListener('change', function () {
+            clearError('group-' + id);
+        });
+    });
+
+    /* ---------- ตรวจสอบข้อมูลก่อนส่งฟอร์ม ---------- */
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        let isValid = true;
+
+        const fullname  = document.getElementById('fullname').value.trim();
+        const studentid = document.getElementById('studentid').value.trim();
+        const level     = levelSelect.value;
+        const category  = categorySelect.value;
+        const major     = majorSelect.value;
+        const phone     = document.getElementById('phone').value.trim();
+        const email     = document.getElementById('email').value.trim();
+        const reqtype   = document.getElementById('reqtype').value;
+        const confirmChecked = document.getElementById('confirm').checked;
+
+        if (fullname === '') { showError('group-fullname'); isValid = false; }
+        else clearError('group-fullname');
+
+        if (!/^[0-9]{11}$/.test(studentid)) { showError('group-studentid'); isValid = false; }
+        else clearError('group-studentid');
+
+        if (level === '') { showError('group-level'); isValid = false; }
+        else clearError('group-level');
+
+        if (category === '') { showError('group-category'); isValid = false; }
+        else clearError('group-category');
+
+        if (major === '') { showError('group-major'); isValid = false; }
+        else clearError('group-major');
+
+        if (!/^0[0-9]{9}$/.test(phone.replace(/-/g, ''))) { showError('group-phone'); isValid = false; }
+        else clearError('group-phone');
+
+        if (email !== '' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showError('group-email'); isValid = false; }
+        else clearError('group-email');
+
+        if (reqtype === '') { showError('group-type'); isValid = false; }
+        else clearError('group-type');
+
+        if (!selectedFile) { showError('group-file'); isValid = false; }
+        else clearError('group-file');
+
+        if (!confirmChecked) {
+            alert('กรุณายืนยันว่าข้อมูลที่กรอกเป็นความจริง');
+            isValid = false;
+        }
+
+        if (!isValid) {
+            const firstError = document.querySelector('.form-group.invalid');
+            if (firstError) {
+                firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            return;
+        }
+
+        /* ---------- ส่งข้อมูลจริงไปที่ submit_request.php ---------- */
+        const formData = new FormData();
+        formData.append('fullname', fullname);
+        formData.append('studentid', studentid);
+        formData.append('level', level);
+        formData.append('category', category);
+        formData.append('major', major);
+        formData.append('phone', phone);
+        formData.append('email', email);
+        formData.append('reqtype', reqtype);
+        formData.append('note', noteField.value.trim());
+        formData.append('confirm', confirmChecked ? '1' : '0');
+        formData.append('file', selectedFile);
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'กำลังส่งคำร้อง...';
+
+        fetch('submit_request.php', {
+            method: 'POST',
+            body: formData
+        })
+            .then(function (res) { return res.json(); })
+            .then(function (data) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'ยื่นคำร้อง';
+
+                if (data.success) {
+                    sessionStorage.setItem('lastRequestResult', JSON.stringify({
+                        ref_number:   data.ref_number,
+                        message:      data.message,
+                        request_type: reqtype
+                    }));
+                    window.location.href = 'success.html';
+                } else if (data.errors) {
+                    // แสดง error รายฟิลด์ที่เซิร์ฟเวอร์ตรวจพบ
+                    Object.keys(data.errors).forEach(function (field) {
+                        const groupId = 'group-' + field;
+                        if (document.getElementById(groupId)) {
+                            showError(groupId);
+                        }
+                    });
+                    alert(Object.values(data.errors).join('\n'));
+                } else {
+                    alert(data.message || 'เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง');
+                }
+            })
+            .catch(function () {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'ยื่นคำร้อง';
+                alert('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาลองใหม่อีกครั้ง');
+            });
+    });
+
+    resetBtn.addEventListener('click', function () {
+        form.reset();
+        removeFile();
+        noteCount.textContent = '0';
+        categorySelect.disabled = true;
+        categorySelect.innerHTML = '<option value="">-- เลือกระดับการศึกษาก่อน --</option>';
+        majorSelect.disabled = true;
+        majorSelect.innerHTML = '<option value="">-- เลือกประเภทวิชาก่อน --</option>';
+        document.querySelectorAll('.form-group').forEach(function (g) {
+            g.classList.remove('invalid');
+        });
+    });
+
+    /* ---------- เอฟเฟกต์ ripple ตอนคลิกปุ่ม ---------- */
+    document.querySelectorAll('.btn').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+            const rect = btn.getBoundingClientRect();
+            const ripple = document.createElement('span');
+            const size = Math.max(rect.width, rect.height);
+            ripple.className = 'ripple';
+            ripple.style.width = ripple.style.height = size + 'px';
+            ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+            ripple.style.top  = (e.clientY - rect.top - size / 2) + 'px';
+            btn.appendChild(ripple);
+            setTimeout(function () { ripple.remove(); }, 600);
+        });
+    });
+
+    /* ---------- ไฮไลต์ step indicator ตามส่วนที่กำลังกรอกอยู่ ---------- */
+    const stepEls    = document.querySelectorAll('#stepsBar .step');
+    const sectionEls = document.querySelectorAll('[data-section]');
+
+    function setActiveStep(n) {
+        stepEls.forEach(function (s) {
+            const num = parseInt(s.dataset.step, 10);
+            s.classList.toggle('active', num === n);
+            s.classList.toggle('done', num < n);
+        });
+    }
+
+    if ('IntersectionObserver' in window && sectionEls.length) {
+        const observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    setActiveStep(parseInt(entry.target.dataset.section, 10));
+                }
+            });
+        }, { rootMargin: '-15% 0px -70% 0px', threshold: 0 });
+
+        sectionEls.forEach(function (el) { observer.observe(el); });
+    }
+
+    setActiveStep(1);
+
+});
+</script>
+
+</body>
+</html>

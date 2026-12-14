@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบขอยื่นคำร้องใบจบการศึกษา</title>
+<link rel="icon" type="image/png" href="cmt-logo.png">
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Mitr:wght@400;500;600&display=swap" rel="stylesheet">
+
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: 'Kanit', 'Segoe UI', sans-serif;
+}
+
+body{
+    background: linear-gradient(135deg,#ffffff,#fff5f5,#ffe9e9);
+    min-height:100vh;
+    color:#2b0000;
+    overflow-x:hidden;
+    position:relative;
+}
+
+body::before,
+body::after{
+    content:"";
+    position:absolute;
+    border-radius:50%;
+    filter: blur(110px);
+    opacity:0.55;
+}
+
+body::before{
+    width:480px;
+    height:480px;
+    background:rgba(255,0,0,0.13);
+    top:-180px;
+    left:-140px;
+}
+
+body::after{
+    width:420px;
+    height:420px;
+    background:rgba(217,0,0,0.10);
+    bottom:-160px;
+    right:-120px;
+}
+
+/* วงแหวนลายอะตอมจางๆ ล้อไอเดียจากโลโก้วิทยาลัย เป็นลายเซ็นเดียวของหน้านี้ */
+.orbit-field{
+    position:absolute;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+    overflow:hidden;
+}
+
+.orbit-field svg{
+    position:absolute;
+    top:50%;
+    left:50%;
+    width:900px;
+    height:900px;
+    transform: translate(-50%,-52%);
+    opacity:0.05;
+    animation: orbitSpin 90s linear infinite;
+}
+
+@keyframes orbitSpin{
+    from{ transform: translate(-50%,-52%) rotate(0deg); }
+    to{ transform: translate(-50%,-52%) rotate(360deg); }
+}
+
+@keyframes fadeInUp{
+    from{ opacity:0; transform: translateY(25px); }
+    to{ opacity:1; transform: translateY(0); }
+}
+
+@keyframes shimmer{
+    0%{ background-position: -200% center; }
+    100%{ background-position: 200% center; }
+}
+
+@keyframes glowPulse{
+    0%,100%{ box-shadow:0 8px 30px rgba(179,0,0,0.28), 0 0 0 0 rgba(255,45,45,0.35); }
+    50%{ box-shadow:0 8px 30px rgba(179,0,0,0.32), 0 0 0 14px rgba(255,45,45,0); }
+}
+
+@media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; }
+}
+
+.container{
+    position:relative;
+    z-index:1;
+    text-align:center;
+    padding-top:40px;
+    padding-bottom:40px;
+    opacity:0;
+    animation: fadeInUp 0.7s ease-out forwards;
+}
+
+.logo{
+    display:block;
+    width:100px;
+    height:100px;
+    border-radius:50%;
+    margin:0 auto 18px;
+    box-shadow:0 4px 20px rgba(179,0,0,0.25);
+    background:#fff;
+    padding:4px;
+}
+
+.eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-family:'Kanit', sans-serif;
+    font-size:13px;
+    font-weight:600;
+    letter-spacing:2.5px;
+    color:#b30000;
+    text-transform:uppercase;
+    margin-bottom:6px;
+}
+
+.eyebrow::before,
+.eyebrow::after{
+    content:"";
+    width:22px;
+    height:1px;
+    background:rgba(179,0,0,0.4);
+}
+
+h1{
+    font-size:40px;
+    font-weight:600;
+    color:#2b0000;
+    font-family:'Mitr', sans-serif;
+    line-height:1.2;
+}
+
+h1 .highlight{
+    display:inline-block;
+    background: linear-gradient(90deg,#d90000,#ff5b5b,#d90000);
+    background-size:200% auto;
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    animation: shimmer 5s linear infinite;
+}
+
+.subtitle{
+    color:#8a2b2b;
+    margin-top:12px;
+    font-size:15px;
+    opacity:0;
+    animation: fadeInUp 0.7s ease-out 0.15s forwards;
+}
+
+.cards{
+    display:flex;
+    justify-content:center;
+    gap:40px;
+    margin-top:50px;
+    flex-wrap:wrap;
+}
+
+.card{
+    width:350px;
+    padding:40px 30px;
+    border-radius:20px;
+    transition:transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease, background 0.35s ease;
+    opacity:0;
+    animation: fadeInUp 0.7s ease-out forwards;
+    position:relative;
+    overflow:hidden;
+}
+
+.card:nth-child(1){ animation-delay: 0.3s; }
+.card:nth-child(2){ animation-delay: 0.45s; }
+
+.card:hover{
+    transform:translateY(-10px) scale(1.015);
+}
+
+/* การ์ดหลัก: ยื่นคำร้อง — action ที่อยากให้คนกดมากที่สุด */
+.card.red{
+    background:linear-gradient(155deg,#ff3b3b,#b00000);
+    border:1px solid transparent;
+    box-shadow:0 14px 36px rgba(179,0,0,0.32);
+    animation: fadeInUp 0.7s ease-out 0.3s forwards, glowPulse 3.2s ease-in-out 1.2s infinite;
+}
+
+.card.red:hover{
+    box-shadow:0 20px 46px rgba(179,0,0,0.4);
+}
+
+/* กล่องเล็กๆ ครอบมุมไว้ต่างหาก แล้วให้ริบบิ้นหมุนอยู่ข้างในกล่องนี้เท่านั้น
+   เพื่อไม่ให้เส้นตัดของริบบิ้นไปเจอกับส่วนโค้ง (border-radius) ของการ์ดใหญ่ ซึ่งเป็นสาเหตุของขอบหยัก */
+.card.red .ribbon{
+    position:absolute;
+    top:0;
+    right:0;
+    width:110px;
+    height:110px;
+    overflow:hidden;
+    pointer-events:none;
+    z-index:2;
+}
+
+.card.red .badge{
+    position:absolute;
+    top:22px;
+    right:-32px;
+    width:140px;
+    background:linear-gradient(135deg,#ffd76a,#e8a800);
+    color:#5a2b00;
+    font-size:11.5px;
+    font-weight:700;
+    letter-spacing:0.5px;
+    text-align:center;
+    padding:6px 0;
+    transform:rotate(45deg);
+    box-shadow:0 2px 6px rgba(0,0,0,0.3);
+}
+
+.card.red h2,
+.card.red p{ color:#fff; }
+
+.card.red p{ color:rgba(255,255,255,0.85); }
+
+.card.red .icon{
+    background:#ffffff;
+    border:1px solid rgba(255,255,255,0.6);
+    color:#b00000;
+    box-shadow:0 4px 14px rgba(0,0,0,0.15);
+}
+
+.card.red .btn{
+    background:#ffffff;
+    color:#b00000;
+    box-shadow:0 6px 18px rgba(0,0,0,0.2);
+}
+
+/* การ์ดรอง: ตรวจสอบสถานะ — เงียบกว่า ไม่แย่งความสนใจจากการ์ดหลัก */
+.card.dark{
+    background:#ffffff;
+    border:1.5px solid #e7e2e2;
+}
+
+.card.dark:hover{
+    border-color:#c9b8b8;
+    box-shadow:0 14px 34px rgba(43,0,0,0.1);
+}
+
+.card.dark .icon{
+    background:#f3eeee;
+    border:1px solid #e2d5d5;
+    color:#8a2b2b;
+}
+
+.card.dark:hover .icon{
+    background:#fdeeee;
+    color:#b30000;
+}
+
+.card.dark h2{ color:#2b0000; }
+.card.dark p{ color:#7a4d4d; }
+
+.card.dark .btn{
+    background:#2b0000;
+    color:#fff;
+}
+
+.card.dark:hover .btn{
+    background:#b30000;
+}
+
+.icon{
+    width:110px;
+    height:110px;
+    border-radius:50%;
+    margin:auto;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:44px;
+    margin-bottom:22px;
+    transition: transform 0.4s ease, background 0.4s ease, color 0.35s ease;
+}
+
+.card:hover .icon{
+    transform: scale(1.08) rotate(-4deg);
+}
+
+.card h2{
+    margin-bottom:10px;
+    font-family:'Mitr', sans-serif;
+    font-weight:500;
+    font-size:19px;
+}
+
+.card p{
+    margin-bottom:25px;
+    line-height:1.6;
+    font-size:14.5px;
+}
+
+.btn{
+    display:inline-block;
+    padding:12px 30px;
+    border-radius:10px;
+    text-decoration:none;
+    font-weight:bold;
+    position:relative;
+    overflow:hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.3s ease;
+}
+
+.btn:hover{
+    transform: translateY(-3px);
+}
+
+.btn:active{
+    transform: translateY(0);
+}
+
+.ripple{
+    position:absolute;
+    border-radius:50%;
+    background:rgba(255,255,255,0.55);
+    transform:scale(0);
+    animation: rippleEffect 0.6s ease-out;
+    pointer-events:none;
+}
+
+@keyframes rippleEffect{
+    to{ transform:scale(3); opacity:0; }
+}
+
+.footer{
+    margin-top:50px;
+    color:#8a2b2b;
+    opacity:0;
+    animation: fadeInUp 0.7s ease-out 0.6s forwards;
+    padding:0 20px;
+}
+
+@media (max-width:480px){
+    h1{ font-size:30px; }
+    .card{ width:100%; max-width:340px; padding:32px 24px; }
+    .eyebrow{ font-size:11px; letter-spacing:1.5px; }
+    .eyebrow::before,
+    .eyebrow::after{ width:14px; }
+}
+</style>
+<link rel="stylesheet" href="theme.css">
+<style>
+.lg{width:100%;max-width:420px;margin:44px auto 0;padding:32px 28px;text-align:left;border-radius:24px;
+background:linear-gradient(160deg,rgba(120,0,0,.88),rgba(60,0,0,.92));
+-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);
+border:1px solid rgba(255,255,255,.28);box-shadow:0 22px 56px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.25);color:#fff}
+.lg h2{font-family:'Mitr','Kanit',sans-serif;font-size:22px;text-align:center;margin-bottom:4px;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.lg .sub{text-align:center;font-size:14px;color:#ffe3e3;margin-bottom:12px;text-shadow:0 1px 6px rgba(0,0,0,.35)}
+.lg label{display:block;font-size:15px;margin:16px 0 7px;font-weight:500;color:#fff}
+.lg .in{position:relative}.lg .in i{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:#b30000;opacity:.8}
+.lg input{width:100%;padding:13px 14px 13px 44px;border:2px solid transparent;border-radius:14px;background:#fff;font-size:16px;color:#2b0000;transition:.15s}
+.lg input:focus{outline:0;border-color:#ff8a8a;box-shadow:0 0 0 4px rgba(255,138,138,.3)}
+.lg input.code{text-align:center;letter-spacing:6px;font-size:22px;padding-left:14px;font-weight:600}
+.lbtn{width:100%;margin-top:20px;padding:14px;border:0;border-radius:14px;background:linear-gradient(135deg,#ff5252,#e01818);color:#fff;font-size:16px;font-weight:600;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.28);transition:.15s}
+.lbtn:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(0,0,0,.36)}.lbtn:disabled{opacity:.6;cursor:wait;transform:none}
+.llnk{display:block;margin:14px auto 0;background:none;border:0;color:#fff;text-decoration:underline;cursor:pointer;font-size:14px;opacity:.9}
+.lerr{min-height:22px;margin-top:12px;text-align:center;font-size:14px;color:#ffc9c9;font-weight:500;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.lhint{font-size:13px;color:rgba(255,255,255,.9);text-align:center;margin-top:4px}
+.lg .hide{display:none}
+</style>
+
+<style>
+/* ================= อนิเมชันเปิดตัว (เล่นครั้งแรกของแต่ละการเปิดเบราว์เซอร์) ================= */
+html.intro-run body{overflow:hidden}
+html.intro-run .container,html.intro-run .container *{animation-play-state:paused!important}
+html.intro-run .container>*{opacity:0}
+html.intro-done .container{animation:none!important;opacity:1!important;transform:none!important}
+html.intro-done .container .logo{animation:none!important;opacity:1!important}
+html.intro-done .container>*:not(.logo){animation:introUp .8s cubic-bezier(.2,.8,.2,1) both!important}
+html.intro-done .container>.eyebrow{animation-delay:.05s!important}
+html.intro-done .container>h1{animation-delay:.15s!important}
+html.intro-done .container>.subtitle{animation-delay:.28s!important}
+html.intro-done .container>.lg{animation:introCard .9s cubic-bezier(.2,1.1,.3,1) .4s both!important}
+html.intro-done .container>.footer{animation-delay:.65s!important}
+@keyframes introUp{from{opacity:0;transform:translateY(26px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes introCard{from{opacity:0;transform:translateY(60px) scale(.94);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+
+#intro{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;cursor:pointer;
+  background:radial-gradient(900px 600px at 50% 42%,#8e0a0a 0%,#4a0303 45%,#1a0000 100%);
+  clip-path:circle(150% at 50% 50%);transition:clip-path .85s cubic-bezier(.6,0,.3,1)}
+#intro.out{clip-path:circle(0% at var(--cx,50%) var(--cy,25%))}
+#intro::before{content:"";position:absolute;inset:0;opacity:.13;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#introFx{position:absolute;inset:0;width:100%;height:100%}
+.ix-stage{position:relative;width:260px;height:260px;display:flex;align-items:center;justify-content:center}
+.ix-orbit{position:absolute;inset:-40px;width:340px;height:340px;animation:ixSpin 9s linear infinite}
+.ix-orbit ellipse{fill:none;stroke:rgba(255,190,150,.55);stroke-width:1;stroke-dasharray:700;stroke-dashoffset:700;animation:ixDraw 1.4s cubic-bezier(.6,0,.2,1) forwards}
+.ix-orbit ellipse:nth-child(2){animation-delay:.12s}.ix-orbit ellipse:nth-child(3){animation-delay:.24s}
+.ix-orbit circle{fill:#ffcf8a;filter:drop-shadow(0 0 6px #ffb04a);opacity:0;animation:ixFade .4s .9s forwards}
+.ix-ring{position:absolute;width:196px;height:196px;transform:rotate(-90deg)}
+.ix-ring circle{fill:none;stroke:url(#ixg);stroke-width:3;stroke-linecap:round;stroke-dasharray:597;stroke-dashoffset:597;animation:ixDraw 1.1s .35s cubic-bezier(.65,0,.25,1) forwards}
+.ix-logo{position:relative;width:150px;height:150px;border-radius:50%;background:#fff;padding:6px;
+  box-shadow:0 0 0 0 rgba(255,200,140,.0),0 20px 60px rgba(0,0,0,.55);opacity:0;transform:scale(.55);filter:blur(10px);
+  animation:ixPop .9s .5s cubic-bezier(.2,1.5,.35,1) forwards, ixGlow 2.2s 1.3s ease-in-out infinite}
+.ix-logo img{width:100%;height:100%;border-radius:50%;display:block}
+.ix-shine{position:absolute;inset:6px;border-radius:50%;overflow:hidden;pointer-events:none}
+.ix-shine::after{content:"";position:absolute;top:-20%;left:-80%;width:50%;height:140%;transform:rotate(20deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);animation:ixSweep 1s 1.35s ease-in-out forwards}
+.ix-t{margin-top:26px;font-family:'Mitr','Kanit',sans-serif;font-size:clamp(22px,4.2vw,34px);font-weight:500;letter-spacing:.5px;text-shadow:0 4px 24px rgba(0,0,0,.5);
+  clip-path:inset(0 100% 0 0);animation:ixWipe .9s 1.05s cubic-bezier(.7,0,.2,1) forwards}
+.ix-s{margin-top:8px;font-size:12.5px;letter-spacing:5px;color:#ffcf8a;text-transform:uppercase;opacity:0;transform:translateY(8px);animation:ixUp .6s 1.55s ease forwards}
+.ix-bar{margin-top:22px;width:180px;height:2px;border-radius:2px;background:rgba(255,255,255,.15);overflow:hidden}
+.ix-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffcf8a,#fff,#ffcf8a);animation:ixLoad 1.9s .4s cubic-bezier(.5,0,.2,1) forwards}
+.ix-skip{position:absolute;bottom:24px;font-size:12.5px;color:rgba(255,255,255,.55);letter-spacing:1px;opacity:0;animation:ixFade .5s 1s forwards}
+#intro.out .ix-stage,#intro.out .ix-t,#intro.out .ix-s,#intro.out .ix-bar,#intro.out .ix-skip{transition:opacity .35s;opacity:0!important}
+.ix-fly{position:fixed;z-index:10000;border-radius:50%;background:#fff;padding:4px;pointer-events:none;box-shadow:0 0 0 4px rgba(255,255,255,.35),0 10px 30px rgba(0,0,0,.4)}
+.ix-fly img{width:100%;height:100%;border-radius:50%;display:block}
+@keyframes ixSpin{to{transform:rotate(360deg)}}
+@keyframes ixDraw{to{stroke-dashoffset:0}}
+@keyframes ixFade{to{opacity:1}}
+@keyframes ixPop{to{opacity:1;transform:none;filter:none}}
+@keyframes ixGlow{0%,100%{box-shadow:0 0 0 0 rgba(255,200,140,.35),0 20px 60px rgba(0,0,0,.55)}50%{box-shadow:0 0 0 16px rgba(255,200,140,0),0 20px 60px rgba(0,0,0,.55)}}
+@keyframes ixSweep{to{left:130%}}
+@keyframes ixWipe{to{clip-path:inset(0 0 0 0)}}
+@keyframes ixUp{to{opacity:1;transform:none}}
+@keyframes ixLoad{to{width:100%}}
+</style>
+<script>
+/* ตัดสินใจตั้งแต่ก่อนวาดหน้า เพื่อไม่ให้เนื้อหากะพริบ */
+(function(){try{
+  var seen=sessionStorage.getItem('cmt_intro'),q=location.search.indexOf('intro')>-1;
+  if((!seen||q)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('intro-run');
+}catch(e){}})();
+</script>
+</head>
+<body>
+
+<div id="intro" aria-hidden="true">
+  <canvas id="introFx"></canvas>
+  <div class="ix-stage">
+    <svg class="ix-orbit" viewBox="0 0 340 340"><ellipse cx="170" cy="170" rx="160" ry="62"/><ellipse cx="170" cy="170" rx="160" ry="62" transform="rotate(60 170 170)"/><ellipse cx="170" cy="170" rx="160" ry="62" transform="rotate(120 170 170)"/><circle cx="330" cy="170" r="4"/><circle cx="90" cy="31" r="3"/><circle cx="90" cy="309" r="3.5"/></svg>
+    <svg class="ix-ring" viewBox="0 0 200 200"><defs><linearGradient id="ixg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe2b0"/><stop offset=".5" stop-color="#ffb04a"/><stop offset="1" stop-color="#ff6b6b"/></linearGradient></defs><circle cx="100" cy="100" r="95"/></svg>
+    <div class="ix-logo"><img src="cmt-logo.png" alt=""><span class="ix-shine"></span></div>
+  </div>
+  <div class="ix-t">วิทยาลัยเทคโนโลยีชลบุรี</div>
+  <div class="ix-s">Graduate Request System</div>
+  <div class="ix-bar"><i></i></div>
+  <div class="ix-skip">แตะเพื่อข้าม</div>
+</div>
+
+<div class="orbit-field" aria-hidden="true">
+    <svg viewBox="0 0 200 200">
+        <ellipse cx="100" cy="100" rx="95" ry="38" stroke="#b30000" stroke-width="1" fill="none"/>
+        <ellipse cx="100" cy="100" rx="95" ry="38" stroke="#b30000" stroke-width="1" fill="none" transform="rotate(60 100 100)"/>
+        <ellipse cx="100" cy="100" rx="95" ry="38" stroke="#b30000" stroke-width="1" fill="none" transform="rotate(120 100 100)"/>
+        <circle cx="100" cy="100" r="6" fill="#b30000"/>
+    </svg>
+</div>
+
+<div class="container">
+
+    <!-- โลโก้ -->
+    <img src="cmt-logo.png" class="logo" alt="โลโก้วิทยาลัยเทคโนโลยีชลบุรี">
+
+    <div class="eyebrow">ฝ่ายทะเบียน วิทยาลัยเทคโนโลยีชลบุรี</div>
+
+    <h1>
+        ระบบขอยื่นคำร้อง<br>
+        <span class="highlight">ใบจบการศึกษา</span>
+    </h1>
+
+    <div class="subtitle">
+        สะดวก รวดเร็ว ตรวจสอบได้ตลอด 24 ชั่วโมง
+    </div>
+
+    <div class="lg" id="lg">
+        <h2><i class="fa-solid fa-user-lock"></i> เข้าสู่ระบบนักศึกษา</h2>
+        <div class="sub">ใช้อีเมลวิทยาลัย <b>@techno-chon.ac.th</b> เท่านั้น</div>
+
+        <div id="step1">
+            <label for="em">อีเมลวิทยาลัย</label>
+            <div class="in"><i class="fa-solid fa-envelope"></i><input id="em" type="email" placeholder="รหัสนักศึกษา@techno-chon.ac.th" autocomplete="email"></div>
+            <button class="lbtn" id="sendBtn">ส่งรหัสยืนยันไปที่อีเมล <i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+
+        <div id="step2" class="hide">
+            <div class="lhint">ส่งรหัสไปที่ <b id="sentTo"></b> แล้ว<br>(ตรวจในกล่องจดหมายและจดหมายขยะ)</div>
+            <label for="code">รหัสยืนยัน</label>
+            <div class="in"><input id="code" class="code" inputmode="numeric" maxlength="10" placeholder="••••••" autocomplete="one-time-code"></div>
+            <button class="lbtn" id="verifyBtn">ยืนยันและเข้าสู่ระบบ</button>
+            <button class="llnk" id="backBtn">เปลี่ยนอีเมล / ส่งรหัสใหม่</button>
+        </div>
+        <div class="lerr" id="lerr"></div>
+    </div>
+
+    <div class="footer">
+        🎓 ฝ่ายทะเบียน วิทยาลัยเทคโนโลยีชลบุรี | Graduate Request System
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const DOMAIN='@techno-chon.ac.th';
+const $=id=>document.getElementById(id);
+let sb;
+(async()=>{
+  const c=await fetch('student_api.php?action=config').then(r=>r.json()).catch(()=>({}));
+  if(!c.anon_key){$('lerr').textContent='ยังไม่ได้ตั้งค่า SUPABASE_ANON_KEY ใน student_config.php';$('sendBtn').disabled=true;return;}
+  sb=supabase.createClient(c.url,c.anon_key);
+  if(/[?&]expired/.test(location.search))$('lerr').textContent='เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่';
+  const {data:{session}}=await sb.auth.getSession();
+  if(session&&(session.user.email||'').toLowerCase().endsWith(DOMAIN)){
+    /* ตรวจกับเซิร์ฟเวอร์ก่อนว่าเซสชันยังใช้ได้จริง ไม่งั้นจะเด้งไปมาระหว่างสองหน้า */
+    const {data,error}=await sb.auth.getUser();
+    if(!error&&data&&data.user){location.replace('student.html');return;}
+    try{await sb.auth.signOut({scope:'local'});}catch(e){}
+    try{Object.keys(localStorage).filter(k=>k.startsWith('sb-')).forEach(k=>localStorage.removeItem(k));}catch(e){}
+  }
+})();
+
+$('sendBtn').onclick=async()=>{
+  const email=$('em').value.trim().toLowerCase();$('lerr').textContent='';
+  if(!email.endsWith(DOMAIN)||email.length<=DOMAIN.length)return $('lerr').textContent='กรุณาใช้อีเมล '+DOMAIN+' เท่านั้น';
+  $('sendBtn').disabled=true;
+  const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true}});
+  $('sendBtn').disabled=false;
+  if(error)return $('lerr').textContent='ส่งรหัสไม่สำเร็จ: '+error.message;
+  $('sentTo').textContent=email;$('step1').classList.add('hide');$('step2').classList.remove('hide');$('code').focus();
+};
+$('em').onkeydown=e=>{if(e.key==='Enter')$('sendBtn').click();};
+$('code').onkeydown=e=>{if(e.key==='Enter')$('verifyBtn').click();};
+$('backBtn').onclick=()=>{$('step2').classList.add('hide');$('step1').classList.remove('hide');$('lerr').textContent='';};
+$('verifyBtn').onclick=async()=>{
+  const token=$('code').value.trim();$('lerr').textContent='';
+  if(!/^\d{6,10}$/.test(token))return $('lerr').textContent='กรุณากรอกรหัสตัวเลขที่ได้รับทางอีเมล';
+  $('verifyBtn').disabled=true;
+  const {data,error}=await sb.auth.verifyOtp({email:$('sentTo').textContent,token,type:'email'});
+  $('verifyBtn').disabled=false;
+  if(error||!data.session)return $('lerr').textContent='รหัสไม่ถูกต้องหรือหมดอายุ กรุณาลองใหม่';
+  location.replace('student.html');
+};
+</script>
+
+
+<script>
+/* ================= ควบคุมอนิเมชันเปิดตัว ================= */
+(function(){
+  var root=document.documentElement,ov=document.getElementById('intro');
+  if(!root.classList.contains('intro-run')){ov.remove();return;}
+  try{sessionStorage.setItem('cmt_intro','1');}catch(e){}
+  /* ประกายไฟสีทองลอยขึ้น */
+  var cv=document.getElementById('introFx'),cx=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1),run=true,P=[];
+  function rs(){cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;}rs();addEventListener('resize',rs);
+  for(var i=0;i<55;i++)P.push({x:Math.random()*innerWidth,y:innerHeight+Math.random()*innerHeight*.8,r:.6+Math.random()*2.2,v:.4+Math.random()*1.3,w:Math.random()*6.28,a:.25+Math.random()*.6});
+  (function loop(){if(!run)return;cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,innerWidth,innerHeight);
+    P.forEach(function(p){p.y-=p.v;p.w+=.02;var x=p.x+Math.sin(p.w)*14;if(p.y<-10){p.y=innerHeight+10;p.x=Math.random()*innerWidth;}
+      var g=cx.createRadialGradient(x,p.y,0,x,p.y,p.r*4);g.addColorStop(0,'rgba(255,214,150,'+p.a+')');g.addColorStop(1,'rgba(255,140,60,0)');
+      cx.fillStyle=g;cx.beginPath();cx.arc(x,p.y,p.r*4,0,6.29);cx.fill();});
+    requestAnimationFrame(loop);})();
+  var done=false;
+  function finish(){
+    if(done)return;done=true;
+    var src=ov.querySelector('.ix-logo').getBoundingClientRect(),tgt=document.querySelector('.container .logo');
+    root.classList.remove('intro-run');root.classList.add('intro-done');
+    var t=tgt.getBoundingClientRect();
+    ov.style.setProperty('--cx',(t.left+t.width/2)+'px');ov.style.setProperty('--cy',(t.top+t.height/2)+'px');
+    /* โลโก้บินไปยังตำแหน่งจริงบนหน้า */
+    var fly=document.createElement('div');fly.className='ix-fly';fly.innerHTML='<img src="cmt-logo.png" alt="">';
+    fly.style.cssText+='left:'+t.left+'px;top:'+t.top+'px;width:'+t.width+'px;height:'+t.height+'px';
+    tgt.style.visibility='hidden';document.body.appendChild(fly);
+    var dx=(src.left+src.width/2)-(t.left+t.width/2),dy=(src.top+src.height/2)-(t.top+t.height/2),sc=src.width/t.width;
+    fly.animate([{transform:'translate('+dx+'px,'+dy+'px) scale('+sc+')'},{transform:'none'}],{duration:850,easing:'cubic-bezier(.65,0,.2,1)',fill:'forwards'})
+      .onfinish=function(){tgt.style.visibility='';fly.remove();};
+    ov.classList.add('out');
+    setTimeout(function(){run=false;ov.remove();},1000);
+  }
+  ov.addEventListener('click',finish);
+  addEventListener('keydown',function k(){finish();removeEventListener('keydown',k);});
+  setTimeout(finish,3000);
+})();
+</script>
+</body>
+</html>

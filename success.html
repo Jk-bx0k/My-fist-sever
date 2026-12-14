@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ยื่นคำร้องสำเร็จ</title>
+<link rel="icon" type="image/png" href="cmt-logo.png">
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Mitr:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: 'Kanit', 'Segoe UI', sans-serif;
+}
+
+body{
+    background: linear-gradient(135deg,#ffffff,#fff5f5,#ffe9e9);
+    min-height:100vh;
+    color:#2b0000;
+    overflow-x:hidden;
+    position:relative;
+}
+
+body::before{
+    content:"";
+    position:absolute;
+    width:400px;
+    height:400px;
+    background:rgba(255,0,0,0.12);
+    border-radius:50%;
+    top:-150px;
+    left:-100px;
+    filter: blur(120px);
+    animation: blobMove1 12s ease-in-out infinite;
+}
+
+body::after{
+    content:"";
+    position:absolute;
+    width:400px;
+    height:400px;
+    background:rgba(255,0,0,0.12);
+    border-radius:50%;
+    bottom:-150px;
+    right:-100px;
+    filter: blur(120px);
+    animation: blobMove2 14s ease-in-out infinite;
+}
+
+@keyframes blobMove1{
+    0%,100%{ transform: translate(0,0) scale(1); }
+    50%{ transform: translate(60px,40px) scale(1.15); }
+}
+
+@keyframes blobMove2{
+    0%,100%{ transform: translate(0,0) scale(1); }
+    50%{ transform: translate(-50px,-30px) scale(1.1); }
+}
+
+@keyframes fadeInUp{
+    from{ opacity:0; transform: translateY(20px); }
+    to{ opacity:1; transform: translateY(0); }
+}
+
+@keyframes fadeIn{
+    from{ opacity:0; }
+    to{ opacity:1; }
+}
+
+@keyframes popIn{
+    0%{ opacity:0; transform: scale(0.7); }
+    60%{ transform: scale(1.05); }
+    100%{ opacity:1; transform: scale(1); }
+}
+
+@keyframes checkDraw{
+    from{ stroke-dashoffset: 100; }
+    to{ stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; }
+}
+
+.topbar{
+    position:relative;
+    z-index:1;
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px 15px;
+    padding:16px 40px;
+    background:#ffffffcc;
+    border-bottom:1px solid rgba(255,0,0,0.15);
+    backdrop-filter: blur(10px);
+    animation: fadeIn 0.6s ease-out;
+}
+
+.topbar img{
+    width:50px;
+    height:50px;
+    border-radius:50%;
+}
+
+.topbar h2{
+    font-family:'Mitr', sans-serif;
+    font-size:18px;
+    font-weight:500;
+    color:#2b0000;
+}
+
+.back-link{
+    margin-left:auto;
+    color:#b30000;
+    text-decoration:none;
+    font-weight:500;
+    font-size:15px;
+}
+
+.back-link:hover{
+    text-decoration:underline;
+}
+
+.container{
+    position:relative;
+    z-index:1;
+    max-width:560px;
+    margin:60px auto;
+    padding:0 20px 60px;
+}
+
+.success-card{
+    background:#ffffff;
+    border:1px solid rgba(46,204,113,0.25);
+    border-radius:22px;
+    padding:50px 40px 40px;
+    text-align:center;
+    box-shadow:0 10px 35px rgba(46,204,113,0.12);
+    opacity:0;
+    animation: fadeInUp 0.6s ease-out 0.1s forwards;
+}
+
+.check-circle{
+    width:100px;
+    height:100px;
+    margin:0 auto 25px;
+    opacity:0;
+    animation: popIn 0.6s ease-out 0.2s forwards;
+}
+
+.success-card h1{
+    font-family:'Mitr', sans-serif;
+    font-size:26px;
+    color:#1e9e4b;
+    font-weight:600;
+    margin-bottom:10px;
+}
+
+.success-card > p{
+    color:#7a4d4d;
+    font-size:15px;
+    line-height:1.7;
+    margin-bottom:30px;
+}
+
+.ref-box{
+    background:#f4fff8;
+    border:1px dashed #9be3b4;
+    border-radius:14px;
+    padding:20px 25px;
+    margin-bottom:30px;
+    text-align:left;
+}
+
+.ref-box .row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:8px 0;
+}
+
+.ref-box .row + .row{
+    border-top:1px solid rgba(30,158,75,0.12);
+}
+
+.ref-box .label{
+    color:#5a2020;
+    font-size:13.5px;
+}
+
+.ref-box .value{
+    color:#1e9e4b;
+    font-weight:600;
+    font-size:15px;
+    font-family:'Mitr', sans-serif;
+}
+
+.ref-box .value.copy{
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:8px;
+}
+
+.ref-box .value.copy i{
+    font-size:13px;
+    color:#8a2b2b;
+    transition: color 0.2s;
+}
+
+.ref-box .value.copy:hover i{
+    color:#1e9e4b;
+}
+
+.hint{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    background:#fff9e8;
+    border:1px solid #f5dfa0;
+    border-radius:12px;
+    padding:14px 16px;
+    text-align:left;
+    color:#8a6d1f;
+    font-size:13.5px;
+    line-height:1.6;
+    margin-bottom:30px;
+}
+
+.hint i{
+    color:#c78a00;
+    font-size:16px;
+    margin-top:2px;
+}
+
+.actions{
+    display:flex;
+    gap:15px;
+    flex-wrap:wrap;
+    justify-content:center;
+}
+
+.btn{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:13px 28px;
+    border-radius:10px;
+    text-decoration:none;
+    font-weight:bold;
+    cursor:pointer;
+    border:none;
+    font-family:'Kanit', sans-serif;
+    font-size:15px;
+    position:relative;
+    overflow:hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn:hover{
+    transform: translateY(-3px);
+}
+
+.btn:active{
+    transform: translateY(0);
+}
+
+.btn-primary{
+    background:linear-gradient(#ff3b3b,#b00000);
+    color:white;
+    box-shadow:0 4px 15px rgba(179,0,0,0.3);
+}
+
+.btn-secondary{
+    background:#f5f5f5;
+    color:#555;
+}
+
+.ripple{
+    position:absolute;
+    border-radius:50%;
+    background:rgba(255,255,255,0.55);
+    transform:scale(0);
+    animation: rippleEffect 0.6s ease-out;
+    pointer-events:none;
+}
+
+@keyframes rippleEffect{
+    to{ transform:scale(3); opacity:0; }
+}
+
+.footer{
+    position:relative;
+    z-index:1;
+    text-align:center;
+    margin-top:40px;
+    color:#8a2b2b;
+    font-size:14px;
+}
+
+.toast{
+    position:fixed;
+    left:50%;
+    bottom:30px;
+    transform: translateX(-50%) translateY(20px);
+    background:#2b0000;
+    color:#fff;
+    padding:10px 20px;
+    border-radius:30px;
+    font-size:13.5px;
+    opacity:0;
+    pointer-events:none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    z-index:20;
+}
+
+.toast.show{
+    opacity:1;
+    transform: translateX(-50%) translateY(0);
+}
+
+@media (max-width:600px){
+    .topbar{ padding:14px 18px; justify-content:center; }
+    .topbar h2{ font-size:15px; order:2; width:100%; text-align:center; }
+    .back-link{ margin-left:0; order:3; width:100%; text-align:center; }
+    .success-card{ padding:40px 24px 32px; }
+    .actions{ flex-direction:column; }
+    .actions .btn{ width:100%; justify-content:center; }
+}
+</style>
+<link rel="stylesheet" href="theme.css">
+<style>
+/* ===== ปุ่มในหน้าสำเร็จ: ขนาด/ขอบ/ไอคอนเท่ากันทั้งสองปุ่ม (ทับ theme.css) ===== */
+.success-card .actions{
+    display:flex;
+    flex-wrap:nowrap;
+    gap:14px;
+    margin-top:0;
+    align-items:stretch;
+}
+.success-card .actions .btn{
+    flex:1 1 0;
+    min-width:0;
+    height:52px;
+    padding:0 20px;
+    border-radius:14px;
+    border:2px solid transparent;      /* ให้ทั้งสองปุ่มมีขอบเท่ากัน ความสูงจะได้ไม่เพี้ยน */
+    font-family:'Kanit','Segoe UI',sans-serif;
+    font-size:16px;
+    font-weight:600;
+    line-height:1;
+    white-space:nowrap;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    transition:transform .2s ease, box-shadow .2s ease, background .25s ease, color .25s ease, border-color .25s ease;
+}
+.success-card .actions .btn::before{ content:none !important; }
+.success-card .actions .btn i{
+    font-size:16px;
+    width:18px;
+    text-align:center;
+    margin:0;
+}
+
+/* หัวข้อ: เอาเงาดำออก ให้ตัวอักษรเขียวคมชัดบนการ์ดขาว */
+.success-card h1{
+    background:none;
+    -webkit-text-fill-color:#1e9e4b;
+    color:#1e9e4b;
+    text-shadow:none;
+    filter:none;
+    animation:none;
+}
+
+/* ตรวจสอบสถานะ (หลัก) */
+.success-card .actions .btn-primary{
+    background:linear-gradient(135deg,#e01010,#9a0000);
+    color:#fff;
+    border-color:transparent;
+    box-shadow:0 6px 16px rgba(160,0,0,0.30);
+}
+.success-card .actions .btn-primary:hover{
+    background:linear-gradient(135deg,#c90000,#7a0000);
+    box-shadow:0 10px 22px rgba(160,0,0,0.38);
+    transform:translateY(-2px);
+}
+
+/* กลับหน้าหลัก (รอง) */
+.success-card .actions .btn-secondary{
+    background:#fff;
+    color:#b90000;
+    border-color:#b90000;
+    box-shadow:none;
+}
+.success-card .actions .btn-secondary:hover{
+    background:#fff1f1;
+    color:#8f0000;
+    border-color:#8f0000;
+    box-shadow:0 8px 18px rgba(160,0,0,0.16);   /* เงาแดงอ่อน แทนเงาดำของ theme.css */
+    transform:translateY(-2px);
+}
+.success-card .actions .btn:active{ transform:translateY(0); }
+.success-card .actions .btn:focus-visible{ outline:3px solid rgba(201,0,0,0.4); outline-offset:3px; }
+
+/* ripple: ปุ่มรองพื้นขาว ใช้สีแดงอ่อนแทนสีขาว ไม่งั้นมองไม่เห็น */
+.success-card .actions .btn-secondary .ripple{ background:rgba(185,0,0,0.18); }
+
+/* จอเล็ก: เรียงลงเป็นแนวตั้ง กว้างเต็ม */
+@media (max-width:600px){
+    .success-card .actions{ flex-direction:column; }
+    .success-card .actions .btn{ flex:none; width:100%; }
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+    <img src="cmt-logo.png" alt="โลโก้วิทยาลัย">
+    <h2>วิทยาลัยเทคโนโลยีชลบุรี | ฝ่ายทะเบียน</h2>
+    <a href="index.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> กลับหน้าหลัก</a>
+</div>
+
+<div class="container">
+
+    <div class="success-card">
+
+        <svg class="check-circle" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="45" fill="none" stroke="#2ecc71" stroke-width="6"/>
+            <path d="M28 52 L44 68 L74 34" fill="none" stroke="#2ecc71" stroke-width="7"
+                  stroke-linecap="round" stroke-linejoin="round"
+                  stroke-dasharray="100" style="animation: checkDraw 0.5s ease-out 0.5s forwards; stroke-dashoffset:100;"/>
+        </svg>
+
+        <h1>ยื่นคำร้องสำเร็จ!</h1>
+        <p id="successMessage">ระบบได้รับคำร้องของคุณเรียบร้อยแล้ว เจ้าหน้าที่จะดำเนินการตรวจสอบต่อไป</p>
+
+        <div class="ref-box" id="refBox">
+            <div class="row">
+                <span class="label">เลขที่คำร้อง</span>
+                <span class="value copy" id="refValue" title="คลิกเพื่อคัดลอก">
+                    <span id="refNumberText">-</span>
+                    <i class="fa-regular fa-copy"></i>
+                </span>
+            </div>
+            <div class="row" id="typeRow" style="display:none;">
+                <span class="label">ประเภทคำร้อง</span>
+                <span class="value" id="requestTypeText" style="color:#2b0000;">-</span>
+            </div>
+        </div>
+
+        <div class="hint">
+            <i class="fa-solid fa-circle-info"></i>
+            <span>กรุณาเก็บเลขที่คำร้องนี้ไว้ เพื่อใช้ตรวจสอบสถานะคำร้องของคุณในภายหลัง โดยทั่วไปเจ้าหน้าที่จะใช้เวลาตรวจสอบประมาณ 3-5 วันทำการ</span>
+        </div>
+
+        <div class="actions">
+            <a href="status.html" class="btn btn-primary">
+                <i class="fa-solid fa-clipboard-check"></i><span>ตรวจสอบสถานะ</span>
+            </a>
+            <a href="index.html" class="btn btn-secondary">
+                <i class="fa-solid fa-house"></i><span>กลับหน้าหลัก</span>
+            </a>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        🎓 ฝ่ายทะเบียน วิทยาลัยเทคโนโลยีชลบุรี | Graduate Request System
+    </div>
+
+</div>
+
+<div class="toast" id="toast">คัดลอกเลขที่คำร้องแล้ว</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    /* ---------- อ่านข้อมูลคำร้องที่ submit_request.php ส่งกลับมา ---------- */
+    /* เก็บไว้ชั่วคราวใน sessionStorage โดย request.html ก่อนเปลี่ยนหน้ามาที่นี่ */
+    let data = null;
+    try {
+        data = JSON.parse(sessionStorage.getItem('lastRequestResult') || 'null');
+    } catch (e) {
+        data = null;
+    }
+
+    if (!data || !data.ref_number) {
+        // ไม่มีข้อมูลคำร้อง (เช่น เข้าหน้านี้ตรงๆ โดยไม่ได้ยื่นคำร้อง) ให้กลับไปหน้าฟอร์ม
+        window.location.href = 'request.html';
+        return;
+    }
+
+    document.getElementById('refNumberText').textContent = data.ref_number;
+
+    if (data.message) {
+        document.getElementById('successMessage').textContent = data.message;
+    }
+
+    if (data.request_type) {
+        document.getElementById('typeRow').style.display = 'flex';
+        document.getElementById('requestTypeText').textContent = data.request_type;
+    }
+
+    // ใช้ข้อมูลนี้ครั้งเดียวแล้วล้างทิ้ง กันไม่ให้กดรีเฟรชแล้วเห็นข้อมูลเก่าค้าง
+    sessionStorage.removeItem('lastRequestResult');
+
+    /* ---------- คลิกเลขที่คำร้องเพื่อคัดลอก ---------- */
+    const refValue = document.getElementById('refValue');
+    const toast = document.getElementById('toast');
+    let toastTimer = null;
+
+    refValue.addEventListener('click', function () {
+        navigator.clipboard.writeText(data.ref_number).then(function () {
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function () {
+                toast.classList.remove('show');
+            }, 1800);
+        });
+    });
+
+    /* ---------- เอฟเฟกต์ ripple ตอนคลิกปุ่ม ---------- */
+    document.querySelectorAll('.btn').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+            const rect = btn.getBoundingClientRect();
+            const ripple = document.createElement('span');
+            const size = Math.max(rect.width, rect.height);
+            ripple.className = 'ripple';
+            ripple.style.width = ripple.style.height = size + 'px';
+            ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+            ripple.style.top  = (e.clientY - rect.top - size / 2) + 'px';
+            btn.appendChild(ripple);
+            setTimeout(function () { ripple.remove(); }, 600);
+        });
+    });
+
+});
+</script>
+
+</body>
+</html>

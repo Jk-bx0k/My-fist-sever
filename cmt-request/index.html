@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบขอยื่นคำร้องใบจบการศึกษา</title>
+<link rel="icon" type="image/png" href="cmt-logo.png">
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Mitr:wght@400;500;600&display=swap" rel="stylesheet">
+
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: 'Kanit', 'Segoe UI', sans-serif;
+}
+
+body{
+    background: linear-gradient(135deg,#ffffff,#fff5f5,#ffe9e9);
+    min-height:100vh;
+    color:#2b0000;
+    overflow-x:hidden;
+    position:relative;
+}
+
+body::before,
+body::after{
+    content:"";
+    position:absolute;
+    border-radius:50%;
+    filter: blur(110px);
+    opacity:0.55;
+}
+
+body::before{
+    width:480px;
+    height:480px;
+    background:rgba(255,0,0,0.13);
+    top:-180px;
+    left:-140px;
+}
+
+body::after{
+    width:420px;
+    height:420px;
+    background:rgba(217,0,0,0.10);
+    bottom:-160px;
+    right:-120px;
+}
+
+/* วงแหวนลายอะตอมจางๆ ล้อไอเดียจากโลโก้วิทยาลัย เป็นลายเซ็นเดียวของหน้านี้ */
+.orbit-field{
+    position:absolute;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+    overflow:hidden;
+}
+
+.orbit-field svg{
+    position:absolute;
+    top:50%;
+    left:50%;
+    width:900px;
+    height:900px;
+    transform: translate(-50%,-52%);
+    opacity:0.05;
+    animation: orbitSpin 90s linear infinite;
+}
+
+@keyframes orbitSpin{
+    from{ transform: translate(-50%,-52%) rotate(0deg); }
+    to{ transform: translate(-50%,-52%) rotate(360deg); }
+}
+
+@keyframes fadeInUp{
+    from{ opacity:0; transform: translateY(25px); }
+    to{ opacity:1; transform: translateY(0); }
+}
+
+@keyframes shimmer{
+    0%{ background-position: -200% center; }
+    100%{ background-position: 200% center; }
+}
+
+@keyframes glowPulse{
+    0%,100%{ box-shadow:0 8px 30px rgba(179,0,0,0.28), 0 0 0 0 rgba(255,45,45,0.35); }
+    50%{ box-shadow:0 8px 30px rgba(179,0,0,0.32), 0 0 0 14px rgba(255,45,45,0); }
+}
+
+@media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; }
+}
+
+.container{
+    position:relative;
+    z-index:1;
+    text-align:center;
+    padding-top:40px;
+    padding-bottom:40px;
+    opacity:0;
+    animation: fadeInUp 0.7s ease-out forwards;
+}
+
+.logo{
+    display:block;
+    width:100px;
+    height:100px;
+    border-radius:50%;
+    margin:0 auto 18px;
+    box-shadow:0 4px 20px rgba(179,0,0,0.25);
+    background:#fff;
+    padding:4px;
+}
+
+.eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-family:'Kanit', sans-serif;
+    font-size:13px;
+    font-weight:600;
+    letter-spacing:2.5px;
+    color:#b30000;
+    text-transform:uppercase;
+    margin-bottom:6px;
+}
+
+.eyebrow::before,
+.eyebrow::after{
+    content:"";
+    width:22px;
+    height:1px;
+    background:rgba(179,0,0,0.4);
+}
+
+h1{
+    font-size:40px;
+    font-weight:600;
+    color:#2b0000;
+    font-family:'Mitr', sans-serif;
+    line-height:1.2;
+}
+
+h1 .highlight{
+    display:inline-block;
+    background: linear-gradient(90deg,#d90000,#ff5b5b,#d90000);
+    background-size:200% auto;
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    animation: shimmer 5s linear infinite;
+}
+
+.subtitle{
+    color:#8a2b2b;
+    margin-top:12px;
+    font-size:15px;
+    opacity:0;
+    animation: fadeInUp 0.7s ease-out 0.15s forwards;
+}
+
+.cards{
+    display:flex;
+    justify-content:center;
+    gap:40px;
+    margin-top:50px;
+    flex-wrap:wrap;
+}
+
+.card{
+    width:350px;
+    padding:40px 30px;
+    border-radius:20px;
+    transition:transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease, background 0.35s ease;
+    opacity:0;
+    animation: fadeInUp 0.7s ease-out forwards;
+    position:relative;
+    overflow:hidden;
+}
+
+.card:nth-child(1){ animation-delay: 0.3s; }
+.card:nth-child(2){ animation-delay: 0.45s; }
+
+.card:hover{
+    transform:translateY(-10px) scale(1.015);
+}
+
+/* การ์ดหลัก: ยื่นคำร้อง — action ที่อยากให้คนกดมากที่สุด */
+.card.red{
+    background:linear-gradient(155deg,#ff3b3b,#b00000);
+    border:1px solid transparent;
+    box-shadow:0 14px 36px rgba(179,0,0,0.32);
+    animation: fadeInUp 0.7s ease-out 0.3s forwards, glowPulse 3.2s ease-in-out 1.2s infinite;
+}
+
+.card.red:hover{
+    box-shadow:0 20px 46px rgba(179,0,0,0.4);
+}
+
+/* กล่องเล็กๆ ครอบมุมไว้ต่างหาก แล้วให้ริบบิ้นหมุนอยู่ข้างในกล่องนี้เท่านั้น
+   เพื่อไม่ให้เส้นตัดของริบบิ้นไปเจอกับส่วนโค้ง (border-radius) ของการ์ดใหญ่ ซึ่งเป็นสาเหตุของขอบหยัก */
+.card.red .ribbon{
+    position:absolute;
+    top:0;
+    right:0;
+    width:110px;
+    height:110px;
+    overflow:hidden;
+    pointer-events:none;
+    z-index:2;
+}
+
+.card.red .badge{
+    position:absolute;
+    top:22px;
+    right:-32px;
+    width:140px;
+    background:linear-gradient(135deg,#ffd76a,#e8a800);
+    color:#5a2b00;
+    font-size:11.5px;
+    font-weight:700;
+    letter-spacing:0.5px;
+    text-align:center;
+    padding:6px 0;
+    transform:rotate(45deg);
+    box-shadow:0 2px 6px rgba(0,0,0,0.3);
+}
+
+.card.red h2,
+.card.red p{ color:#fff; }
+
+.card.red p{ color:rgba(255,255,255,0.85); }
+
+.card.red .icon{
+    background:#ffffff;
+    border:1px solid rgba(255,255,255,0.6);
+    color:#b00000;
+    box-shadow:0 4px 14px rgba(0,0,0,0.15);
+}
+
+.card.red .btn{
+    background:#ffffff;
+    color:#b00000;
+    box-shadow:0 6px 18px rgba(0,0,0,0.2);
+}
+
+/* การ์ดรอง: ตรวจสอบสถานะ — เงียบกว่า ไม่แย่งความสนใจจากการ์ดหลัก */
+.card.dark{
+    background:#ffffff;
+    border:1.5px solid #e7e2e2;
+}
+
+.card.dark:hover{
+    border-color:#c9b8b8;
+    box-shadow:0 14px 34px rgba(43,0,0,0.1);
+}
+
+.card.dark .icon{
+    background:#f3eeee;
+    border:1px solid #e2d5d5;
+    color:#8a2b2b;
+}
+
+.card.dark:hover .icon{
+    background:#fdeeee;
+    color:#b30000;
+}
+
+.card.dark h2{ color:#2b0000; }
+.card.dark p{ color:#7a4d4d; }
+
+.card.dark .btn{
+    background:#2b0000;
+    color:#fff;
+}
+
+.card.dark:hover .btn{
+    background:#b30000;
+}
+
+.icon{
+    width:110px;
+    height:110px;
+    border-radius:50%;
+    margin:auto;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:44px;
+    margin-bottom:22px;
+    transition: transform 0.4s ease, background 0.4s ease, color 0.35s ease;
+}
+
+.card:hover .icon{
+    transform: scale(1.08) rotate(-4deg);
+}
+
+.card h2{
+    margin-bottom:10px;
+    font-family:'Mitr', sans-serif;
+    font-weight:500;
+    font-size:19px;
+}
+
+.card p{
+    margin-bottom:25px;
+    line-height:1.6;
+    font-size:14.5px;
+}
+
+.btn{
+    display:inline-block;
+    padding:12px 30px;
+    border-radius:10px;
+    text-decoration:none;
+    font-weight:bold;
+    position:relative;
+    overflow:hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.3s ease;
+}
+
+.btn:hover{
+    transform: translateY(-3px);
+}
+
+.btn:active{
+    transform: translateY(0);
+}
+
+.ripple{
+    position:absolute;
+    border-radius:50%;
+    background:rgba(255,255,255,0.55);
+    transform:scale(0);
+    animation: rippleEffect 0.6s ease-out;
+    pointer-events:none;
+}
+
+@keyframes rippleEffect{
+    to{ transform:scale(3); opacity:0; }
+}
+
+.footer{
+    margin-top:50px;
+    color:#8a2b2b;
+    opacity:0;
+    animation: fadeInUp 0.7s ease-out 0.6s forwards;
+    padding:0 20px;
+}
+
+@media (max-width:480px){
+    h1{ font-size:30px; }
+    .card{ width:100%; max-width:340px; padding:32px 24px; }
+    .eyebrow{ font-size:11px; letter-spacing:1.5px; }
+    .eyebrow::before,
+    .eyebrow::after{ width:14px; }
+}
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+
+<div class="orbit-field" aria-hidden="true">
+    <svg viewBox="0 0 200 200">
+        <ellipse cx="100" cy="100" rx="95" ry="38" stroke="#b30000" stroke-width="1" fill="none"/>
+        <ellipse cx="100" cy="100" rx="95" ry="38" stroke="#b30000" stroke-width="1" fill="none" transform="rotate(60 100 100)"/>
+        <ellipse cx="100" cy="100" rx="95" ry="38" stroke="#b30000" stroke-width="1" fill="none" transform="rotate(120 100 100)"/>
+        <circle cx="100" cy="100" r="6" fill="#b30000"/>
+    </svg>
+</div>
+
+<div class="container">
+
+    <!-- โลโก้ -->
+    <img src="cmt-logo.png" class="logo" alt="โลโก้วิทยาลัยเทคโนโลยีชลบุรี">
+
+    <div class="eyebrow">ฝ่ายทะเบียน วิทยาลัยเทคโนโลยีชลบุรี</div>
+
+    <h1>
+        ระบบขอยื่นคำร้อง<br>
+        <span class="highlight">ใบจบการศึกษา</span>
+    </h1>
+
+    <div class="subtitle">
+        สะดวก รวดเร็ว ตรวจสอบได้ตลอด 24 ชั่วโมง
+    </div>
+
+    <div class="cards">
+
+        <div class="card red">
+            <div class="ribbon"><span class="badge">แนะนำ</span></div>
+            <div class="icon">
+                <i class="fa-solid fa-file-signature"></i>
+            </div>
+
+            <h2>ขอยื่นใบคำร้อง</h2>
+            <p>
+                ยื่นคำร้องขอใบจบการศึกษา<br>
+                กรอกข้อมูลและแนบเอกสาร ใช้เวลาไม่ถึง 5 นาที
+            </p>
+
+            <a href="request.html" class="btn">
+                เริ่มยื่นคำร้อง <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="card dark">
+            <div class="icon">
+                <i class="fa-solid fa-clipboard-check"></i>
+            </div>
+
+            <h2>ตรวจสอบสถานะใบคำร้อง</h2>
+            <p>
+                ตรวจสอบสถานะและความคืบหน้า<br>
+                ของคำร้องที่ได้ยื่นไว้
+            </p>
+
+            <a href="status.html" class="btn">
+                ตรวจสอบสถานะ
+            </a>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        🎓 ฝ่ายทะเบียน วิทยาลัยเทคโนโลยีชลบุรี | Graduate Request System
+    </div>
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // เอฟเฟกต์ ripple ตอนคลิกปุ่ม
+    document.querySelectorAll('.btn').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+            const rect = btn.getBoundingClientRect();
+            const ripple = document.createElement('span');
+            const size = Math.max(rect.width, rect.height);
+            ripple.className = 'ripple';
+            ripple.style.width = ripple.style.height = size + 'px';
+            ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+            ripple.style.top  = (e.clientY - rect.top - size / 2) + 'px';
+            btn.appendChild(ripple);
+            setTimeout(function () { ripple.remove(); }, 600);
+        });
+    });
+});
+</script>
+
+</body>
+</html>

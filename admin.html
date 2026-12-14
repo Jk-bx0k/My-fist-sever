@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ฝ่ายทะเบียน | ระบบคำร้องออนไลน์</title>
+<link rel="icon" type="image/png" href="cmt-logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--red:#b30000;--red2:#e53935;--red-d:#2b0000;--bg:#f8eeee;--card:#fff;--tx:#2a1a1a;--mut:#8a2b2b;--bd:#f0dede;
+--pending:#e69500;--processing:#1b6fd1;--approved:#1e9e4b;--rejected:#d32f2f;--sh:0 6px 24px rgba(120,20,20,.08)}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Kanit','Segoe UI',sans-serif;color:var(--tx);min-height:100vh;
+background:radial-gradient(900px 400px at 85% -50px,rgba(229,57,53,.13),transparent),radial-gradient(700px 400px at 0 100%,rgba(179,0,0,.08),transparent),var(--bg)}
+button,input,select,textarea{font:inherit}
+.hide{display:none!important}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes sh{to{background-position:-200% 0}}
+/* login */
+.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(rgba(40,0,0,.62),rgba(20,0,0,.62)),url(images/college-building.jpg) center/cover}
+.login form{background:rgba(255,255,255,.96);border-radius:24px;padding:34px;width:100%;max-width:380px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.45);animation:up .5s}
+.login img{width:88px;margin-bottom:6px}
+.login h1{font-size:21px;margin:4px 0 4px;color:var(--red)}
+.login p{margin:0 0 14px;color:#9a6a6a;font-size:14px}
+label{display:block;text-align:left;font-size:14px;margin:12px 0 5px;color:var(--mut);font-weight:500}
+input,select,textarea{width:100%;padding:11px 14px;border:1.5px solid var(--bd);border-radius:12px;background:#fff;transition:.15s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--red2);box-shadow:0 0 0 4px rgba(229,57,53,.12)}
+.btn{border:0;border-radius:12px;padding:10px 18px;cursor:pointer;background:linear-gradient(135deg,#d32f2f,#a00000);color:#fff;font-weight:500;box-shadow:0 4px 14px rgba(179,0,0,.28);transition:.15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(179,0,0,.34)}
+.btn.ghost{background:#fff;color:var(--red);border:1.5px solid #e8b9b9;box-shadow:none}
+.btn.ghost:hover{background:#fff4f4}
+.btn.sm{padding:7px 14px;font-size:14px}.btn:disabled{opacity:.5;cursor:wait;transform:none}
+.login .btn{width:100%;margin-top:16px;padding:12px}
+.err{color:var(--rejected);font-size:14px;min-height:20px;margin-top:10px}
+/* header */
+header{position:sticky;top:0;z-index:5;background:linear-gradient(120deg,#2b0000,#6d0000 60%,#9b0f0f);color:#fff;padding:12px 24px;display:flex;align-items:center;gap:14px;box-shadow:0 4px 20px rgba(43,0,0,.35)}
+header img{width:42px;height:42px;background:#fff;border-radius:50%;padding:3px;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+.ttl{flex:1}.ttl h2{margin:0;font-size:18px;font-weight:600}.ttl small{opacity:.75;font-size:13px}
+header .btn.ghost{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.4)}
+header .btn.ghost:hover{background:rgba(255,255,255,.22)}
+main{max-width:1180px;margin:0 auto;padding:24px 20px 40px}
+.hello{margin:0 0 16px;animation:up .4s}.hello h3{margin:0;font-size:22px}.hello span{color:var(--mut);font-size:14px}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:18px}
+.stat{--c:var(--red);position:relative;overflow:hidden;background:var(--card);border:2px solid transparent;border-radius:18px;padding:16px;cursor:pointer;text-align:left;box-shadow:var(--sh);transition:.2s;animation:up .5s backwards;display:flex;align-items:center;gap:14px}
+.stat:nth-child(2){animation-delay:.05s}.stat:nth-child(3){animation-delay:.1s}.stat:nth-child(4){animation-delay:.15s}.stat:nth-child(5){animation-delay:.2s}
+.stat::after{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
+.stat:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(120,20,20,.15)}
+.stat.on{border-color:var(--c);background:linear-gradient(135deg,#fff,color-mix(in srgb,var(--c) 7%,#fff))}
+.ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--c);flex:none}
+.ic svg{width:24px;height:24px}
+.stat b{display:block;font-size:30px;line-height:1.1;color:var(--c)}.stat span{font-size:14px;color:var(--mut)}
+.stat[data-s=pending]{--c:var(--pending)}.stat[data-s=processing]{--c:var(--processing)}
+.stat[data-s=approved]{--c:var(--approved)}.stat[data-s=rejected]{--c:var(--rejected)}
+/* toolbar */
+.bar{display:flex;gap:10px;margin-bottom:14px}
+.tchips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.tchips button{font-family:inherit;font-size:13px;padding:7px 14px;border-radius:99px;border:1px solid #e6cfcf;background:#fff;color:var(--mut);cursor:pointer;box-shadow:var(--sh)}.tchips button b{margin-left:6px;padding:0 7px;border-radius:99px;background:#f6e8e8;font-weight:600}.tchips button.on{background:#a30000;color:#fff;border-color:#a30000}.tchips button.on b{background:rgba(255,255,255,.22)}
+.sbox{position:relative;flex:1}.sbox svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:20px;color:#b98a8a}
+.sbox input{padding-left:44px;height:46px;box-shadow:var(--sh);border-color:transparent}
+.sbox kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:#f6e8e8;color:var(--mut);border-radius:6px;padding:1px 8px;font-size:12px;font-family:inherit}
+/* table */
+.panel{background:var(--card);border-radius:20px;box-shadow:var(--sh);overflow-x:auto;animation:up .5s .1s backwards}
+table{width:100%;border-collapse:collapse;min-width:760px}
+th,td{padding:14px 16px;text-align:left;font-size:15px}
+th{color:var(--mut);font-weight:500;font-size:13px;white-space:nowrap;background:#fdf6f6;border-bottom:1px solid var(--bd)}
+td{border-bottom:1px solid #f7ecec}
+tbody tr{cursor:pointer;transition:.12s}
+tbody tr:hover{background:#fff5f5;box-shadow:inset 4px 0 0 var(--red2)}
+tbody tr:last-child td{border-bottom:0}
+.who{display:flex;align-items:center;gap:12px}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;flex:none;font-size:15px}
+.who small{display:block;color:#a58080;font-size:12.5px}
+.ref{font-family:Consolas,monospace;background:#fbeeee;color:var(--red);padding:3px 9px;border-radius:8px;font-size:13px;white-space:nowrap}
+.new{background:#e53935;color:#fff;font-size:11px;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;font-size:13px;font-weight:500;white-space:nowrap;background:color-mix(in srgb,var(--c) 13%,#fff);color:var(--c)}
+.edtag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:600;background:#fff1d6;color:#9a6200;border:1px solid #f0cf8a;vertical-align:middle}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}
+.badge.pending{--c:var(--pending)}.badge.processing{--c:var(--processing)}.badge.approved{--c:var(--approved)}.badge.rejected{--c:var(--rejected)}
+.sk td div{height:16px;border-radius:8px;background:linear-gradient(90deg,#f5e8e8 25%,#fcf5f5 50%,#f5e8e8 75%);background-size:200% 100%;animation:sh 1.2s infinite}
+.empty{padding:50px 20px;text-align:center;color:var(--mut)}.empty svg{width:56px;opacity:.4;margin-bottom:6px}
+.pager{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:18px;color:var(--mut)}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(30,0,0,.55);backdrop-filter:blur(4px);display:grid;place-items:center;padding:16px;z-index:10;animation:up .2s}
+.box{background:#fff;border-radius:22px;width:100%;max-width:580px;max-height:92vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.4);animation:up .3s}
+.mh{background:linear-gradient(120deg,#2b0000,#8f0a0a);color:#fff;padding:20px 24px;border-radius:22px 22px 0 0;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mh h3{margin:0;font-size:20px}.mh small{opacity:.75}.mh .badge{background:#fff}
+.mb{padding:6px 24px 22px}
+dl{display:grid;grid-template-columns:135px 1fr;gap:8px 12px;margin:14px 0;font-size:15px;background:#fcf6f6;border-radius:14px;padding:14px 16px}
+dt{color:var(--mut);font-size:14px}dd{margin:0;word-break:break-word}
+a{color:var(--red);font-weight:500}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.sep{border-top:1px dashed #e8cccc;margin:18px 0 6px}
+.sec{font-weight:600;color:var(--red);margin:14px 0 0}
+.msg{font-size:14px;margin-top:10px;min-height:20px}.msg.ok{color:var(--approved)}.msg.warn{color:var(--pending)}.msg.bad{color:var(--rejected)}
+#toast{position:fixed;right:20px;bottom:20px;background:#2b0000;color:#fff;padding:12px 20px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);z-index:20;animation:up .3s}
+.chk2{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:14px;color:var(--mut);cursor:pointer}
+.chk2 input{width:auto;margin:0;accent-color:#b30000}.chk2 small{color:#a58080}
+@media(max-width:600px){main{padding:16px 12px}.ttl small{display:none}dl{grid-template-columns:1fr}}
+
+/* ---------- dashboard ---------- */
+.dash{margin:4px 0 18px}
+.dhead{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}
+.dhead h4{margin:0;font-size:16px;color:var(--red);display:flex;align-items:center;gap:8px}
+.dhead h4 .live{width:8px;height:8px;border-radius:50%;background:#1e9e4b;box-shadow:0 0 0 0 rgba(30,158,75,.6);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(30,158,75,0)}100%{box-shadow:0 0 0 0 rgba(30,158,75,0)}}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+.kpi{position:relative;overflow:hidden;border-radius:18px;padding:16px 18px;color:#fff;box-shadow:var(--sh);animation:up .5s both}
+.kpi:nth-child(2){animation-delay:.06s}.kpi:nth-child(3){animation-delay:.12s}.kpi:nth-child(4){animation-delay:.18s}
+.kpi::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.12)}
+.kpi::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.18) 50%,transparent 70%);background-size:250% 100%;animation:sh 3.5s linear infinite}
+.kpi small{display:block;font-size:13px;opacity:.9}
+.kpi b{display:block;font-size:32px;font-weight:600;line-height:1.15;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi b i{font-style:normal;font-size:15px;font-weight:400;opacity:.85;margin-left:4px}
+.kpi.k1{background:linear-gradient(135deg,#c62828,#7f0000)}.kpi.k2{background:linear-gradient(135deg,#ef6c00,#b23c00)}
+.kpi.k3{background:linear-gradient(135deg,#2e9d57,#14652f)}.kpi.k4{background:linear-gradient(135deg,#3a6fd8,#1c3f8f)}
+.charts{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+.ccard{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:16px 18px;animation:up .55s both;min-width:0}
+.ccard h5{margin:0 0 8px;font-size:14.5px;font-weight:500;color:var(--tx)}
+.ccard h5 span{color:#a07a7a;font-weight:400;font-size:12.5px;margin-left:6px}
+.ccard.wide{grid-column:1/-1}
+.area svg{width:100%;height:200px;display:block;overflow:visible}
+.area .ln{fill:none;stroke:#c62828;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.area .gl{stroke:#f3e4e4;stroke-width:1}.area text{font-size:10.5px;fill:#a07a7a;font-family:inherit}
+.area .dot{fill:#fff;stroke:#c62828;stroke-width:2;opacity:0;transition:opacity .15s}
+.area .hit:hover+.dot,.area .dot.on{opacity:1}
+.tip{position:fixed;pointer-events:none;background:#2b0000;color:#fff;font-size:12.5px;padding:6px 10px;border-radius:8px;transform:translate(-50%,-120%);white-space:nowrap;z-index:50;opacity:0;transition:opacity .12s}
+.donut{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center}
+.donut svg{width:150px;height:150px;transform:rotate(-90deg)}
+.donut circle{fill:none;stroke-width:16;transition:stroke-dasharray 1.1s cubic-bezier(.2,.8,.2,1)}
+.donut .ctr{position:relative}.donut .ctr div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.donut .ctr b{font-size:26px;line-height:1}.donut .ctr small{font-size:12px;color:#a07a7a}
+.legend{display:grid;gap:7px;font-size:13.5px}.legend div{display:flex;align-items:center;gap:8px}.legend i{width:10px;height:10px;border-radius:3px}
+.legend b{margin-left:auto;padding-left:10px;font-weight:500}
+.hbars{display:grid;gap:9px}
+.hb{display:grid;grid-template-columns:minmax(120px,240px) 1fr 40px;align-items:center;gap:10px;font-size:13.5px}
+.hb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb .tr{height:12px;border-radius:99px;background:#f6eaea;overflow:hidden}
+.hb .tr div{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#e53935,#8b0000);transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.hb b{text-align:right;font-weight:500}
+.dnone{color:#a07a7a;font-size:13.5px;text-align:center;padding:30px 0}
+@media(max-width:640px){.bar{flex-wrap:wrap}.bar .sbox{flex:1 1 100%}.bar .btn{flex:1}header{flex-wrap:wrap;padding:10px 14px;gap:8px}header .ttl{flex:1 1 55%}header .btn.sm{padding:6px 11px;font-size:13px;white-space:nowrap}}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.charts{grid-template-columns:1fr}.hb{grid-template-columns:110px 1fr 32px}}
+
+.danger{margin-top:18px;border:1.5px solid #f3c4c4;border-radius:16px;padding:14px 16px;background:#fff8f8}
+.danger b{color:#b71c1c}.danger p{margin:4px 0 10px;font-size:13.5px;color:#8a5a5a}
+.btn.del{background:#fff;color:#c62828;border:1.5px solid #e79a9a;box-shadow:none}.btn.del:hover{background:#c62828;color:#fff}
+.btn.delgo{background:linear-gradient(135deg,#d32f2f,#7f0000)}
+.dconf input{margin-top:6px;font-family:ui-monospace,Consolas,monospace;letter-spacing:.5px}
+</style>
+</head>
+<body>
+
+<div id="loginView" class="login hide">
+  <form id="loginForm">
+    <img src="cmt-logo.png" alt="โลโก้">
+    <h1>เข้าสู่ระบบเจ้าหน้าที่</h1><p>ฝ่ายทะเบียน วิทยาลัยเทคโนโลยีชลบุรี</p>
+    <label for="u">ชื่อผู้ใช้</label><input id="u" autocomplete="username" required>
+    <label for="p">รหัสผ่าน</label><input id="p" type="password" autocomplete="current-password" required>
+    <div class="err" id="loginErr"></div>
+    <button class="btn" type="submit">เข้าสู่ระบบ</button>
+  </form>
+</div>
+
+<div id="appView" class="hide">
+  <header><img src="cmt-logo.png" alt=""><div class="ttl"><h2>ฝ่ายทะเบียน</h2><small>วิทยาลัยเทคโนโลยีชลบุรี</small></div>
+    <button class="btn ghost sm" id="setBtn">ตั้งค่า</button><button class="btn ghost sm" id="eligBtn">รายชื่อผู้มีสิทธิ์</button><button class="btn ghost sm" id="mailTestBtn">ทดสอบอีเมล</button><button class="btn ghost sm" id="logoutBtn">ออกจากระบบ</button></header>
+  <main>
+    <div class="hello"><h3>สวัสดีครับฝ่ายทะเบียน 👋</h3><span id="today"></span></div>
+    <section class="dash" id="dash">
+      <div class="dhead"><h4><span class="live"></span>ภาพรวมคำร้อง</h4><button class="btn ghost sm" id="dashToggle">ซ่อนกราฟ</button></div>
+      <div id="dashBody">
+        <div class="kpis">
+          <div class="kpi k1"><small>คำร้องทั้งหมด</small><b><span data-n="kTotal">0</span><i>รายการ</i></b></div>
+          <div class="kpi k2"><small>ยื่นวันนี้</small><b><span data-n="kToday">0</span><i>รายการ</i></b></div>
+          <div class="kpi k3"><small>อัตราอนุมัติ</small><b><span data-n="kRate">0</span><i>%</i></b></div>
+          <div class="kpi k4"><small>เวลาดำเนินการเฉลี่ย</small><b><span data-n="kAvg">-</span><i id="kAvgU">ชั่วโมง</i></b></div>
+        </div>
+        <div class="charts">
+          <div class="ccard area"><h5>คำร้องรายวัน<span>30 วันล่าสุด</span></h5><div id="cArea"></div></div>
+          <div class="ccard"><h5>สัดส่วนสถานะ</h5><div class="donut" id="cDonut"></div></div>
+          <div class="ccard wide"><h5>สาขาที่ยื่นมากที่สุด</h5><div class="hbars" id="cBars"></div></div>
+        </div>
+      </div>
+    </section>
+    <div class="stats" id="stats"></div>
+    <div class="tchips" id="tchips"></div>
+    <div class="bar">
+      <div class="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="ค้นหา เลขที่คำร้อง / ชื่อ / รหัสนักศึกษา"><kbd>/</kbd></div>
+      <button class="btn sm" id="xlsBtn">📊 ส่งออก Excel</button><button class="btn ghost sm" id="reload">รีเฟรช</button>
+    </div>
+    <div class="panel"><table>
+      <thead><tr><th>เลขที่คำร้อง</th><th>ชื่อ-นามสกุล</th><th>ประเภทคำร้อง</th><th>วันที่ยื่น</th><th>สถานะ</th></tr></thead>
+      <tbody id="rows"></tbody></table>
+      <div class="empty hide" id="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4h16v12H8l-4 4z"/></svg><div>ไม่พบคำร้อง</div></div></div>
+    <div class="pager"><button class="btn ghost sm" id="prev">ก่อนหน้า</button><span id="pinfo"></span><button class="btn ghost sm" id="next">ถัดไป</button></div>
+  </main>
+</div>
+
+<div class="modal hide" id="modal"><div class="box" id="box"></div></div>
+<div id="toast" class="hide"></div>
+<div class="tip" id="tip"></div>
+
+<script src="qr.js?v=20261211"></script>
+<script src="xlsx.js?v=20261211"></script>
+<script src="printform.js?v=20261211"></script>
+<script>
+const API='admin_api.php', LABEL={pending:'รอตรวจสอบ',processing:'กำลังดำเนินการ',approved:'อนุมัติแล้ว',rejected:'ไม่อนุมัติ'};
+const $=id=>document.getElementById(id);
+let csrf='', state={status:'',q:'',type:'',page:1,pages:1}, data=[];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+async function api(action,body,isPost){
+  const opt=isPost?{method:'POST',headers:{'X-CSRF-Token':csrf},body}:{};
+  const url=API+'?action='+action+(isPost?'':'&'+new URLSearchParams(body||{}));
+  const r=await fetch(url,{...opt,credentials:'same-origin'});
+  const j=await r.json().catch(()=>({success:false,message:'เซิร์ฟเวอร์ตอบกลับผิดพลาด'}));
+  if(r.status===401&&action!=='login'){showLogin();}
+  return j;
+}
+function showLogin(){$('appView').classList.add('hide');$('loginView').classList.remove('hide');}
+function showApp(){$('loginView').classList.add('hide');$('appView').classList.remove('hide');load();loadDash();}
+
+$('loginForm').onsubmit=async e=>{
+  e.preventDefault();$('loginErr').textContent='';
+  const fd=new FormData();fd.append('username',$('u').value);fd.append('password',$('p').value);
+  const j=await api('login',fd,true);
+  if(j.success){csrf=j.csrf;$('p').value='';showApp();}else $('loginErr').textContent=j.message||'เข้าสู่ระบบไม่สำเร็จ';
+};
+$('logoutBtn').onclick=async()=>{await api('logout',new FormData(),true);csrf='';showLogin();};
+
+const ICON={'':'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',pending:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',processing:'<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>',approved:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',rejected:'<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>'};
+const COL=['#c62828','#d84315','#ad1457','#6a1b9a','#1565c0','#00838f','#2e7d32','#ef6c00'];
+const ico=k=>`<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg></span>`;
+function toast(t){const e=$('toast');e.textContent=t;e.classList.remove('hide');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add('hide'),2600);}
+$('today').textContent='วันนี้ '+new Date().toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+function isNew(c){try{const [d,m,y]=String(c||'').slice(0,10).split('/');return Date.now()-new Date(`${y}-${m}-${d}`).getTime()<2*864e5;}catch(e){return false;}}
+
+async function load(){
+  if(!data.length)$('rows').innerHTML=Array(5).fill('<tr class="sk"><td><div></div></td><td><div></div></td><td><div></div></td><td><div></div></td><td><div></div></td></tr>').join('');
+  const j=await api('list',{status:state.status,q:state.q,type:state.type,page:state.page});
+  if(!j.success)return;
+  data=j.rows;state.pages=Math.max(1,j.pages);
+  const total=Object.values(j.counts).reduce((a,b)=>a+b,0);
+  $('stats').innerHTML=`<button class="stat ${state.status===''?'on':''}" data-s="">${ico('')}<div><b>${total}</b><span>ทั้งหมด</span></div></button>`+
+    Object.keys(LABEL).map(k=>`<button class="stat ${state.status===k?'on':''}" data-s="${k}">${ico(k)}<div><b>${j.counts[k]}</b><span>${LABEL[k]}</span></div></button>`).join('');
+  const tAll=(j.types||[]).reduce((a,t)=>a+t.n,0);
+  $('tchips').innerHTML='<button data-t="" class="'+(state.type===''?'on':'')+'">ทุกประเภท<b>'+tAll+'</b></button>'+(j.types||[]).map(t=>`<button data-t="${esc(t.name)}" class="${state.type===t.name?'on':''}">${esc(t.name)}<b>${t.n}</b></button>`).join('');
+  $('rows').innerHTML=data.map((r,i)=>{
+    const name=(r.fullname||'').trim()||'(ไม่ระบุชื่อ)';
+    return `<tr data-i="${i}"><td><span class="ref">${esc(r.ref_number)||'-'}</span>${isNew(r.created_at)?'<span class="new">ใหม่</span>':''}${r.edited_at?'<span class="edtag" title="นักศึกษาแก้ไขเมื่อ '+esc(r.edited_at)+'">แก้ไขแล้ว</span>':''}</td>
+    <td><div class="who"><span class="av" style="background:${COL[(r.id||0)%COL.length]}">${esc([...name][0])}</span><div>${esc(name)}<small>${esc(r.student_id)}</small></div></div></td>
+    <td>${esc(r.request_type)||'-'}</td><td>${esc(r.created_at)}</td><td><span class="badge ${r.status}">${LABEL[r.status]}</span></td></tr>`;}).join('');
+  $('empty').classList.toggle('hide',data.length>0);
+  $('pinfo').textContent=`หน้า ${state.page} / ${state.pages}`;
+  $('prev').disabled=state.page<=1;$('next').disabled=state.page>=state.pages;
+}
+$('tchips').onclick=e=>{const b=e.target.closest('button');if(b){state.type=b.dataset.t;state.page=1;load();}};
+$('stats').onclick=e=>{const b=e.target.closest('.stat');if(b){state.status=b.dataset.s;state.page=1;load();}};
+$('rows').onclick=e=>{const t=e.target.closest('tr');if(t)openDetail(data[t.dataset.i]);};
+$('prev').onclick=()=>{state.page--;load();};$('next').onclick=()=>{state.page++;load();};
+$('reload').onclick=()=>{load();loadDash();};
+let tm;$('q').oninput=e=>{clearTimeout(tm);tm=setTimeout(()=>{state.q=e.target.value.trim();state.page=1;load();},350);};
+
+function openDetail(r){
+  const f=(k,v)=>`<dt>${k}</dt><dd>${esc(v)||'-'}</dd>`;
+  $('box').innerHTML=`<div class="mh"><div><h3>${esc(r.ref_number)}</h3><small>ยื่นเมื่อ ${esc(r.created_at)}${r.edited_at?' · <b>นักศึกษาแก้ไขล่าสุด '+esc(r.edited_at)+'</b>':''}</small></div><span class="badge ${r.status}">${LABEL[r.status]}</span></div><div class="mb">
+  <dl>${f('ชื่อ-นามสกุล',r.fullname)}${f('รหัสนักศึกษา',r.student_id)}${f('ระดับ / ประเภทวิชา',r.edu_level+' / '+r.category)}${f('สาขาวิชา',r.major)}
+  ${f('โทรศัพท์',r.phone)}${f('อีเมล',r.email)}${f('ประเภทคำร้อง',r.request_type)}${f('หมายเหตุจากนักศึกษา',r.note)}
+  ${r.national_id||r.addr_province||r.term?`${f('ภาคเรียน / ปีการศึกษา',[r.term,r.academic_year].filter(Boolean).join(' / ')+(r.classroom?'  ห้อง '+r.classroom:''))}${f('เลขประจำตัวประชาชน',r.national_id)}${f('วันเกิด',r.birth_date)}${f('ที่อยู่',['เลขที่ '+(r.addr_no||'-'),r.addr_moo&&'หมู่ '+r.addr_moo,r.addr_soi&&'ซอย '+r.addr_soi,r.addr_road&&'ถนน '+r.addr_road,r.addr_subdistrict&&'ต.'+r.addr_subdistrict,r.addr_district&&'อ.'+r.addr_district,r.addr_province&&'จ.'+r.addr_province].filter(Boolean).join(' '))}${f('บิดา',[r.father_name,r.father_phone].filter(Boolean).join(' · '))}${f('มารดา',[r.mother_name,r.mother_phone].filter(Boolean).join(' · '))}${f('ภาคการเรียน',(r.study_mode||'')+(r.pm_group?' กลุ่ม '+r.pm_group:''))}${f('วัตถุประสงค์',r.purpose==='study'?['ศึกษาต่อ',r.study_at,r.study_faculty,r.study_major].filter(Boolean).join(' · '):r.purpose==='work'?['ทำงาน',r.work_place,r.work_position,r.work_address,r.work_phone].filter(Boolean).join(' · '):'')}`:''}
+  <dt>ไฟล์แนบ</dt><dd>${r.has_file?`<a href="${API}?action=file&id=${r.id}" target="_blank" rel="noopener">📎 เปิดดูไฟล์ (${esc(r.file_name)})</a>`:'-'}</dd></dl>
+  <div class="sec">อัปเดตสถานะ</div>
+  <label for="st">สถานะ</label><select id="st">${Object.keys(LABEL).map(k=>`<option value="${k}" ${k===r.status?'selected':''}>${LABEL[k]}</option>`).join('')}</select>
+  <label for="sn">หมายเหตุถึงนักศึกษา (แสดงในหน้าตรวจสอบสถานะ)</label><textarea id="sn" rows="3" maxlength="500">${esc(r.status_note)}</textarea>
+  <label class="chk2"><input type="checkbox" id="nt" ${(r.owner_email||r.email)?'checked':'disabled'}> <span>แจ้งนักศึกษาทางอีเมล <small>(${esc(r.owner_email||r.email||'คำร้องนี้ไม่มีอีเมล')})</small></span></label>
+  <div class="row"><button class="btn" id="save">บันทึกสถานะ</button></div>
+  <div class="sep"></div><div class="sec">เอกสารผลลัพธ์ (PDF)</div>
+  <label for="rf">${r.has_result?`<a href="${API}?action=file&kind=result&id=${r.id}" target="_blank" rel="noopener">✅ มีไฟล์แล้ว — กดดูไฟล์</a> (อัปโหลดใหม่เพื่อแทนที่)`:'ยังไม่มีไฟล์ให้นักศึกษาดาวน์โหลด'}</label>
+  <input id="rf" type="file" accept="application/pdf">
+  <div class="row"><button class="btn ghost" id="up">อัปโหลด PDF</button><button class="btn ghost" id="pr">🖨️ พิมพ์แบบคำร้อง</button><button class="btn ghost" id="prpdf">📄 PDF</button><button class="btn ghost" id="close" style="margin-left:auto">ปิด</button></div>
+  <div class="msg" id="msg"></div>
+  <div class="danger"><b>🗑️ ลบคำร้องนี้</b><p>ลบข้อมูลคำร้อง รูปถ่าย และไฟล์ผลลัพธ์ออกจากระบบถาวร กู้คืนไม่ได้ (นักศึกษาจะยื่นใหม่ได้)</p>
+    <div id="delA"><button class="btn del sm" id="delBtn">ลบคำร้อง</button></div>
+    <div id="delB" class="dconf hide"><label for="delRef">พิมพ์เลขที่คำร้อง <b>${esc(r.ref_number)}</b> เพื่อยืนยัน</label><input id="delRef" autocomplete="off" placeholder="${esc(r.ref_number)}">
+      <div class="row"><button class="btn delgo sm" id="delGo" disabled>ยืนยันลบถาวร</button><button class="btn ghost sm" id="delNo">ยกเลิก</button></div></div></div></div>`;
+  $('modal').classList.remove('hide');
+  const msg=(t,c)=>{$('msg').textContent=t;$('msg').className='msg '+c;};
+  $('close').onclick=closeModal;
+  $('pr').onclick=()=>printRequestForm(r,/\.(jpe?g|png)$/i.test(r.file_name||'')?`${API}?action=file&id=${r.id}`:'');
+  $('prpdf').onclick=async()=>{const b=$('prpdf');b.disabled=true;b.textContent='กำลังสร้าง…';try{await downloadRequestPdf(r,/\.(jpe?g|png)$/i.test(r.file_name||'')?`${API}?action=file&id=${r.id}`:'','คำร้องขอจบการศึกษา-'+(r.ref_number||r.id)+'.pdf');}catch(e){msg(e.message||'สร้าง PDF ไม่สำเร็จ','err');}b.disabled=false;b.textContent='📄 PDF';};
+  $('save').onclick=async()=>{
+    const b=$('save');b.disabled=true;
+    const fd=new FormData();fd.append('id',r.id);fd.append('status',$('st').value);fd.append('status_note',$('sn').value);
+    if($('nt').checked)fd.append('notify','1');
+    const j=await api('update',fd,true);b.disabled=false;
+    if(j.success){loadDash();
+      const parts=['บันทึกเรียบร้อย'];if(j.warning)parts.push(j.warning);if(j.mail)parts.push(j.mail.message);
+      const bad=!!j.warning||(j.mail&&!j.mail.sent);
+      msg(parts.join(' · '),bad?'warn':'ok');
+      toast(j.mail&&j.mail.sent?'บันทึกและส่งอีเมลแจ้งนักศึกษาแล้ว ✔':'บันทึกสถานะเรียบร้อย ✔');load();
+    }else msg(j.message||'บันทึกไม่สำเร็จ','bad');
+  };
+  $('delBtn').onclick=()=>{$('delA').classList.add('hide');$('delB').classList.remove('hide');$('delRef').focus();$('delB').scrollIntoView({block:'nearest',behavior:'smooth'});};
+  $('delNo').onclick=()=>{$('delB').classList.add('hide');$('delA').classList.remove('hide');$('delRef').value='';$('delGo').disabled=true;};
+  $('delRef').oninput=()=>{$('delGo').disabled=$('delRef').value.trim().toUpperCase()!==String(r.ref_number).toUpperCase();};
+  $('delRef').onkeydown=e=>{if(e.key==='Enter'&&!$('delGo').disabled)$('delGo').click();};
+  $('delGo').onclick=async()=>{
+    const b=$('delGo');b.disabled=true;b.textContent='กำลังลบ…';
+    const fd=new FormData();fd.append('id',r.id);fd.append('confirm_ref',$('delRef').value.trim());
+    const j=await api('delete',fd,true);
+    if(j.success){closeModal();toast('ลบคำร้อง '+j.ref_number+' แล้ว');load();loadDash();}
+    else{b.disabled=false;b.textContent='ยืนยันลบถาวร';msg(j.message||'ลบไม่สำเร็จ','bad');}
+  };
+  $('up').onclick=async()=>{
+    if(!$('rf').files[0])return msg('กรุณาเลือกไฟล์ PDF','bad');
+    const b=$('up');b.disabled=true;
+    const fd=new FormData();fd.append('id',r.id);fd.append('file',$('rf').files[0]);
+    const j=await api('upload_result',fd,true);b.disabled=false;
+    if(j.success){msg('อัปโหลดเรียบร้อย','ok');toast('อัปโหลดไฟล์เรียบร้อย ✔');load();}else msg(j.message||'อัปโหลดไม่สำเร็จ','bad');
+  };
+}
+
+$('setBtn').onclick=async()=>{
+  $('box').innerHTML=`<div class="mh"><div><h3>ตั้งค่าระบบ</h3><small>มีผลกับนักศึกษาทันที</small></div></div><div class="mb">
+  <label class="chk2" style="margin-top:0"><input type="checkbox" id="sReq" disabled> <span>ต้องอนุมัติคำร้องก่อน นักศึกษาจึงจะพิมพ์แบบคำร้องได้<br><small>ปิดไว้ = นักศึกษากรอกเสร็จพิมพ์ได้ทันที · เปิด = ปุ่มพิมพ์ขึ้นหลังสถานะเป็น "อนุมัติ" (หน้าแอดมินพิมพ์ได้เสมอ)</small></span></label>
+  <div class="row"><button class="btn" id="sSave" disabled>บันทึก</button><button class="btn ghost" id="sClose" style="margin-left:auto">ปิด</button></div><div class="msg" id="sMsg"></div></div>`;
+  $('modal').classList.remove('hide');$('sClose').onclick=closeModal;
+  const g=await api('settings_get');
+  if(!g.success){$('sMsg').textContent=g.message||'โหลดไม่สำเร็จ';$('sMsg').className='msg bad';return;}
+  $('sReq').checked=g.require_print_approval;$('sReq').disabled=false;$('sSave').disabled=false;
+  $('sSave').onclick=async()=>{const b=$('sSave');b.disabled=true;const fd=new FormData();fd.append('require_print_approval',$('sReq').checked?'1':'0');
+    const j=await api('settings_set',fd,true);b.disabled=false;
+    $('sMsg').textContent=j.success?(j.require_print_approval?'บันทึกแล้ว: ต้องอนุมัติก่อนพิมพ์':'บันทึกแล้ว: พิมพ์ได้ทันที'):(j.message||'บันทึกไม่สำเร็จ');$('sMsg').className='msg '+(j.success?'ok':'bad');};
+};
+
+$('eligBtn').onclick=async()=>{
+  $('box').innerHTML=`<div class="mh"><div><h3>รายชื่อผู้มีสิทธิ์ยื่นขอจบการศึกษา</h3><small id="eCount">กำลังโหลด...</small></div></div><div class="mb">
+  <label for="eList">วางรายชื่อ (บรรทัดละ 1 คน: รหัสนักศึกษา 11 หลัก หรือ 7 หลัก ตามด้วยชื่อ ถ้ามี) หรือเลือกไฟล์ CSV/TXT</label>
+  <textarea id="eList" rows="9" placeholder="69319010191 สมชาย ใจดี&#10;69319010192,สมหญิง ใจงาม"></textarea>
+  <input id="eFile" type="file" accept=".csv,.txt,text/csv,text/plain">
+  <p style="font-size:13px;color:#8a6a6a;margin:8px 0 0">การบันทึก <b>จะแทนที่รายชื่อเดิมทั้งหมด</b> · ถ้าบันทึกรายชื่อว่าง = ไม่จำกัดสิทธิ์ (ใครก็ยื่นได้)</p>
+  <div class="row"><button class="btn" id="eSave">บันทึกรายชื่อ</button><button class="btn ghost" id="eClose" style="margin-left:auto">ปิด</button></div><div class="msg" id="eMsg"></div></div>`;
+  $('modal').classList.remove('hide');$('eClose').onclick=closeModal;
+  $('eFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('eList').value=String(r.result).replace(/^\uFEFF/,'');};r.readAsText(f,'UTF-8');};
+  const g=await api('eligible_get');
+  $('eCount').textContent=g.success?(g.count?`ตอนนี้มี ${g.count} รายชื่อในระบบ (จำกัดเฉพาะรายชื่อนี้)`:'ตอนนี้ยังไม่มีรายชื่อ — ใครก็ยื่นได้'):(g.message||'โหลดไม่สำเร็จ');
+  $('eSave').onclick=async()=>{const b=$('eSave');b.disabled=true;
+    const fd=new FormData();fd.append('list',$('eList').value);
+    const j=await api('eligible_set',fd,true);b.disabled=false;
+    $('eMsg').textContent=j.success?`บันทึกแล้ว ${j.count} รายชื่อ`+(j.count?'':' (ไม่จำกัดสิทธิ์)'):(j.message||'บันทึกไม่สำเร็จ');$('eMsg').className='msg '+(j.success?'ok':'bad');
+    if(j.success)$('eCount').textContent=j.count?`ตอนนี้มี ${j.count} รายชื่อในระบบ (จำกัดเฉพาะรายชื่อนี้)`:'ตอนนี้ยังไม่มีรายชื่อ — ใครก็ยื่นได้';};
+};
+
+$('mailTestBtn').onclick=()=>{
+  $('box').innerHTML=`<div class="mh"><div><h3>ทดสอบการส่งอีเมล</h3><small>ตรวจว่าตั้งค่า SMTP ใน mail_config.php ถูกต้อง</small></div></div><div class="mb">
+  <label for="tm">ส่งอีเมลทดสอบไปที่</label><input id="tm" type="email" placeholder="อีเมลของคุณ">
+  <div class="row"><button class="btn" id="tmGo">ส่งอีเมลทดสอบ</button><button class="btn ghost" id="tmClose" style="margin-left:auto">ปิด</button></div><div class="msg" id="tmMsg"></div></div>`;
+  $('modal').classList.remove('hide');$('tmClose').onclick=closeModal;
+  $('tmGo').onclick=async()=>{const b=$('tmGo');b.disabled=true;$('tmMsg').className='msg';$('tmMsg').textContent='กำลังส่ง...';
+    const fd=new FormData();fd.append('to',$('tm').value.trim());
+    const j=await api('test_mail',fd,true);b.disabled=false;
+    $('tmMsg').textContent=j.message||'';$('tmMsg').className='msg '+(j.success?'ok':'bad');};
+};
+function closeModal(){$('modal').classList.add('hide');}
+$('modal').onclick=e=>{if(e.target.id==='modal')closeModal();};
+document.onkeydown=e=>{if(e.key==='Escape')closeModal();if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('q').focus();}};
+
+(async()=>{const j=await api('me',{});if(j.logged_in){csrf=j.csrf;showApp();}else showLogin();})();
+
+/* ---------- dashboard ---------- */
+const SCOL={pending:'#e69500',processing:'#1b6fd1',approved:'#1e9e4b',rejected:'#d32f2f'};
+function countUp(el,to,dec){const t0=performance.now(),d=900;const f=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el.textContent=(to*e).toLocaleString('th-TH',{minimumFractionDigits:dec||0,maximumFractionDigits:dec||0});if(k<1)requestAnimationFrame(f);};requestAnimationFrame(f);}
+function drawArea(daily){
+  if(!daily||daily.length<2){$('cArea').innerHTML='<div class="dnone">ยังไม่มีข้อมูล</div>';return;}
+  const W=Math.max(300,$('cArea').clientWidth||640),H=200,P={l:30,r:10,t:12,b:26},n=daily.length,max=Math.max(4,...daily.map(d=>d.n));
+  const step=Math.ceil(max/4),top=step*4,X=i=>P.l+i*(W-P.l-P.r)/(n-1),Y=v=>P.t+(1-v/top)*(H-P.t-P.b);
+  const pts=daily.map((d,i)=>[X(i),Y(d.n)]);
+  let path='M'+pts[0].join(',');for(let i=1;i<n;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i],cx=(x0+x1)/2;path+=` C${cx},${y0} ${cx},${y1} ${x1},${y1}`;}
+  const area=path+` L${X(n-1)},${Y(0)} L${X(0)},${Y(0)} Z`;
+  const TM=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  const lab=d=>{const [y,m,dd]=d.split('-');return +dd+' '+TM[+m-1];};
+  let g='';for(let k=0;k<=4;k++){const v=step*k;g+=`<line class="gl" x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${P.l-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;}
+  daily.forEach((d,i)=>{if(i%5===4||i===n-1)g+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle">${lab(d.d)}</text>`;});
+  let hits='';const bw=(W-P.l-P.r)/(n-1);
+  daily.forEach((d,i)=>{hits+=`<rect class="hit" x="${X(i)-bw/2}" y="${P.t}" width="${bw}" height="${H-P.t-P.b}" fill="transparent" data-t="${lab(d.d)}: ${d.n} คำร้อง"/><circle class="dot" cx="${pts[i][0]}" cy="${pts[i][1]}" r="4.5"/>`;});
+  $('cArea').innerHTML=`<svg viewBox="0 0 ${W} ${H}"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e53935" stop-opacity=".35"/><stop offset="1" stop-color="#e53935" stop-opacity="0"/></linearGradient></defs>${g}<path d="${area}" fill="url(#ga)" opacity="0"><animate attributeName="opacity" from="0" to="1" dur=".9s" begin=".3s" fill="freeze"/></path><path class="ln" id="aLine" d="${path}"/>${hits}</svg>`;
+  const ln=$('aLine'),L=ln.getTotalLength();ln.style.strokeDasharray=L;ln.style.strokeDashoffset=L;ln.getBoundingClientRect();ln.style.transition='stroke-dashoffset 1.3s ease';ln.style.strokeDashoffset=0;
+  const tip=$('tip');
+  $('cArea').querySelectorAll('.hit').forEach(h=>{h.onmousemove=e=>{tip.textContent=h.dataset.t;tip.style.left=e.clientX+'px';tip.style.top=e.clientY+'px';tip.style.opacity=1;};h.onmouseleave=()=>tip.style.opacity=0;});
+}
+function drawDonut(st){
+  const keys=['pending','processing','approved','rejected'],tot=keys.reduce((a,k)=>a+(st[k]||0),0),R=60,C=2*Math.PI*R;
+  if(!tot){$('cDonut').innerHTML='<div class="dnone">ยังไม่มีคำร้อง</div>';return;}
+  let off=0,cs=`<circle cx="75" cy="75" r="${R}" stroke="#f6eaea"/>`;
+  keys.forEach(k=>{const v=st[k]||0;if(!v)return;const len=v/tot*C;cs+=`<circle cx="75" cy="75" r="${R}" stroke="${SCOL[k]}" stroke-dasharray="0 ${C}" data-d="${len} ${C-len}" stroke-dashoffset="${-off}"/>`;off+=len;});
+  $('cDonut').innerHTML=`<div class="ctr"><svg viewBox="0 0 150 150">${cs}</svg><div><b>${tot}</b><small>คำร้อง</small></div></div><div class="legend">${keys.map(k=>`<div><i style="background:${SCOL[k]}"></i>${LABEL[k]}<b>${st[k]||0}</b></div>`).join('')}</div>`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>$('cDonut').querySelectorAll('circle[data-d]').forEach(c=>c.setAttribute('stroke-dasharray',c.dataset.d))));
+}
+function drawBars(m){
+  if(!m.length){$('cBars').innerHTML='<div class="dnone">ยังไม่มีข้อมูล</div>';return;}
+  const max=Math.max(...m.map(x=>x.n));
+  $('cBars').innerHTML=m.map(x=>`<div class="hb"><span title="${esc(x.name)}">${esc(x.name)}</span><div class="tr"><div data-w="${x.n/max*100}"></div></div><b>${x.n}</b></div>`).join('');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>$('cBars').querySelectorAll('[data-w]').forEach(d=>d.style.width=d.dataset.w+'%')));
+}
+let lastDaily=null;addEventListener('resize',()=>{clearTimeout(drawArea.t);drawArea.t=setTimeout(()=>{if(lastDaily&&!$('dashBody').classList.contains('hide'))drawArea(lastDaily);},200);});
+async function loadDash(){
+  if($('dashBody').classList.contains('hide'))return;
+  const j=await api('stats');if(!j.success)return;
+  const st=j.status||{},tot=Object.values(st).reduce((a,b)=>a+b,0),done=(st.approved||0)+(st.rejected||0);
+  countUp(document.querySelector('[data-n=kTotal]'),tot);countUp(document.querySelector('[data-n=kToday]'),j.today||0);
+  countUp(document.querySelector('[data-n=kRate]'),done?(st.approved||0)/done*100:0);
+  const a=document.querySelector('[data-n=kAvg]');
+  if(j.avg_hours==null)a.textContent='-';else if(j.avg_hours>=48){$('kAvgU').textContent='วัน';countUp(a,j.avg_hours/24,1);}else{$('kAvgU').textContent='ชั่วโมง';countUp(a,j.avg_hours,1);}
+  lastDaily=j.daily;drawArea(j.daily);drawDonut(st);drawBars(j.majors||[]);
+}
+(function(){let hid=false;try{hid=localStorage.getItem('cmt_dash_hide')==='1';}catch(e){}
+  const set=h=>{$('dashBody').classList.toggle('hide',h);$('dashToggle').textContent=h?'แสดงกราฟ':'ซ่อนกราฟ';try{localStorage.setItem('cmt_dash_hide',h?'1':'0');}catch(e){}};
+  set(hid);$('dashToggle').onclick=()=>{const h=!$('dashBody').classList.contains('hide');set(h);if(!h)loadDash();};})();
+
+/* ---------- ส่งออก Excel ---------- */
+$('xlsBtn').onclick=async()=>{
+  const b=$('xlsBtn'),old=b.textContent;b.disabled=true;b.textContent='กำลังสร้างไฟล์…';
+  try{
+    const j=await api('export',{status:state.status,q:state.q,type:state.type});
+    if(!j.success)return toast(j.message||'ส่งออกไม่สำเร็จ');
+    if(!j.rows.length)return toast('ไม่มีข้อมูลตามตัวกรองนี้');
+    const PUR={study:'ศึกษาต่อ',work:'ทำงาน'},bd=s=>{const m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?`${+m[3]}/${+m[2]}/${+m[1]+543}`:(s||'');};
+    const addr=r=>[['',r.addr_no],['หมู่ ',r.addr_moo],['ซ.',r.addr_soi],['ถ.',r.addr_road],['ต.',r.addr_subdistrict],['อ.',r.addr_district],['จ.',r.addr_province]].filter(([,v])=>v).map(([p,v])=>p+v).join(' ');
+    const C=[['ลำดับ',7,(r,i)=>i+1],['เลขที่คำร้อง',18,r=>r.ref_number],['วันที่ยื่น',17,r=>r.created_at],['สถานะ',15,r=>LABEL[r.status]||r.status],
+      ['รหัสนักศึกษา',15,r=>r.student_id],['ชื่อ-นามสกุล',26,r=>r.fullname],['ระดับ',8,r=>r.edu_level],['ประเภทวิชา',24,r=>r.category],['สาขาวิชา',28,r=>r.major],
+      ['ห้อง',12,r=>r.classroom],['ภาคเรียน',9,r=>r.term],['ปีการศึกษา',11,r=>r.academic_year],['ภาคการเรียน',11,r=>r.study_mode],['กลุ่ม',7,r=>r.pm_group],
+      ['เบอร์โทร',13,r=>r.phone],['อีเมล',30,r=>r.email],['เลขประจำตัวประชาชน',18,r=>r.national_id],['วันเกิด',12,r=>bd(r.birth_date)],['ที่อยู่',42,addr],
+      ['ชื่อบิดา',22,r=>r.father_name],['เบอร์บิดา',13,r=>r.father_phone],['ชื่อมารดา',22,r=>r.mother_name],['เบอร์มารดา',13,r=>r.mother_phone],
+      ['วัตถุประสงค์',11,r=>PUR[r.purpose]||r.purpose],['สถานศึกษา / สถานประกอบการ',32,r=>r.purpose==='study'?r.study_at:r.work_place],
+      ['คณะ / ตำแหน่ง',22,r=>r.purpose==='study'?[r.study_faculty,r.study_major].filter(Boolean).join(' / '):r.work_position],
+      ['หมายเหตุเจ้าหน้าที่',30,r=>r.status_note],['อัปเดตล่าสุด',17,r=>r.updated_at]];
+    const now=new Date(),flt=[state.status&&('สถานะ: '+LABEL[state.status]),state.type&&('ประเภท: '+state.type),state.q&&('ค้นหา: '+state.q)].filter(Boolean).join(' · ')||'ทั้งหมด';
+    const blob=makeXlsx({sheet:'คำร้อง',title:'รายชื่อผู้ยื่นคำร้อง — ฝ่ายทะเบียน วิทยาลัยเทคโนโลยีชลบุรี',
+      subtitle:`ส่งออกเมื่อ ${now.toLocaleString('th-TH',{dateStyle:'long',timeStyle:'short'})} · ตัวกรอง: ${flt} · ${j.rows.length} รายการ`,
+      header:C.map(c=>c[0]),widths:C.map(c=>c[1]),rows:j.rows.map((r,i)=>C.map(c=>{const v=c[2](r,i);return v==null?'':v;}))});
+    const d=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`รายชื่อผู้ยื่นคำร้อง_${d}.xlsx`;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),30000);toast(`ส่งออก ${j.rows.length} รายการแล้ว`);
+  }catch(e){toast('ส่งออกไม่สำเร็จ: '+e.message);}
+  finally{b.disabled=false;b.textContent=old;}
+};
+</script>
+</body>
+</html>
