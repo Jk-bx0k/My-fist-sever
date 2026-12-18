@@ -1,6 +1,22 @@
 <?php
 // ไม่ให้ข้อความเตือนของ PHP ปนกับ JSON ที่ส่งกลับ (ยังบันทึกลง error log ตามปกติ)
 ini_set('display_errors', '0');
+// ถ้า PHP พังกลางทาง (เช่น ไม่ได้เปิด extension หรือไฟล์หาย) ให้ตอบเป็น JSON ที่บอกสาเหตุ
+// รายละเอียดแสดงเฉพาะตอนเปิดจากเครื่องตัวเอง (localhost) เพื่อไม่ให้คนนอกเห็นข้อมูลภายใน
+register_shutdown_function(function () {
+    $e = error_get_last();
+    if (!$e || !in_array($e['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true)) return;
+    $local = in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true) && empty($_SERVER['HTTP_CF_CONNECTING_IP']);
+    $msg = $e['message'];
+    $hint = '';
+    if (stripos($msg, 'curl_') !== false) $hint = ' → เปิด extension=curl ใน php.ini แล้วรีสตาร์ท Apache';
+    elseif (stripos($msg, 'could not find driver') !== false || stripos($msg, 'pgsql') !== false) $hint = ' → เปิด extension=pdo_pgsql และ extension=pgsql ใน php.ini แล้วรีสตาร์ท Apache';
+    elseif (stripos($msg, 'Failed opening required') !== false) $hint = ' → มีไฟล์หายไปจากโฟลเดอร์ cmt-request';
+    elseif (stripos($msg, 'finfo') !== false) $hint = ' → เปิด extension=fileinfo ใน php.ini';
+    elseif (stripos($msg, 'mb_') !== false) $hint = ' → เปิด extension=mbstring ใน php.ini';
+    if (!headers_sent()) { http_response_code(500); header('Content-Type: application/json; charset=utf-8'); }
+    echo json_encode(['success' => false, 'message' => $local ? ('ระบบขัดข้อง: ' . strtok($msg, "\n") . $hint) : 'ระบบขัดข้อง กรุณาแจ้งฝ่ายทะเบียน'], JSON_UNESCAPED_UNICODE);
+});
 // admin_api.php — API หลังบ้านสำหรับเจ้าหน้าที่ (login / รายการคำร้อง / เปลี่ยนสถานะ / แนบไฟล์ผลลัพธ์ / ดูไฟล์แนบ)
 // ตั้งค่า: ADMIN_USER และ ADMIN_PASS_HASH เป็น Environment Variable (ดูวิธีสร้าง hash ในคู่มือ)
 
@@ -63,12 +79,26 @@ if ($action === 'me') {
     out(200, ['success' => true, 'logged_in' => !empty($_SESSION['admin']), 'csrf' => $_SESSION['csrf'] ?? null]);
 }
 
+/** ตัวกรองกลุ่ม: ปีการศึกษา / ระดับชั้น / สาขาวิชา (ใช้กับรายการ, Excel และแดชบอร์ด) */
+function groupFilter(): array {
+    $where = []; $args = [];
+    $year = trim($_GET['year'] ?? ''); $level = trim($_GET['level'] ?? ''); $major = trim($_GET['major'] ?? '');
+    if ($year === '-')        $where[] = "coalesce(academic_year, '') = ''";
+    elseif ($year !== '')     { $where[] = 'academic_year = :gy'; $args[':gy'] = $year; }
+    if ($level === '-')       $where[] = "coalesce(edu_level, '') = ''";
+    elseif ($level !== '')    { $where[] = 'edu_level = :gl'; $args[':gl'] = $level; }
+    if ($major === '-')       $where[] = "coalesce(major, '') = ''";
+    elseif ($major !== '')    { $where[] = 'major = :gm'; $args[':gm'] = $major; }
+    return [$where, $args];
+}
+function whereSql(array $w): string { return $w ? 'WHERE ' . implode(' AND ', $w) : ''; }
+
 /** เงื่อนไขค้นหา/กรองที่ใช้ร่วมกันระหว่างรายการและการส่งออก Excel */
 function listFilter(): array {
+    [$where, $args] = groupFilter();
     $status = $_GET['status'] ?? '';
     $q = trim($_GET['q'] ?? '');
     $type = trim($_GET['type'] ?? '');
-    $where = []; $args = [];
     if (in_array($status, STATUSES, true)) { $where[] = 'status = :st'; $args[':st'] = $status; }
     if ($type !== '') { $where[] = 'request_type = :rt'; $args[':rt'] = $type; }
     if ($q !== '') {
@@ -76,7 +106,16 @@ function listFilter(): array {
         $like = '%' . addcslashes($q, '%_\\') . '%';
         $args[':q1'] = $like; $args[':q2'] = $like; $args[':q3'] = $like;
     }
-    return [$where ? 'WHERE ' . implode(' AND ', $where) : '', $args];
+    return [whereSql($where), $args];
+}
+
+/** ตัวเลือกของตัวกรอง พร้อมจำนวน */
+function facets(PDO $pdo): array {   // ปี / ระดับ / สาขา พร้อมจำนวน — คำสั่งเดียว
+    $r = $pdo->query("SELECT
+      (SELECT coalesce(json_agg(x ORDER BY x.v DESC), '[]') FROM (SELECT coalesce(nullif(academic_year, ''), '-') v, count(*) n FROM requests GROUP BY 1) x) AS years,
+      (SELECT coalesce(json_agg(x ORDER BY x.v), '[]') FROM (SELECT coalesce(nullif(edu_level, ''), '-') v, count(*) n FROM requests GROUP BY 1) x) AS levels,
+      (SELECT coalesce(json_agg(x ORDER BY x.v), '[]') FROM (SELECT coalesce(nullif(major, ''), '-') v, coalesce(edu_level, '') AS level, count(*) n FROM requests GROUP BY 1, 2) x) AS majors")->fetch();
+    return ['years' => json_decode($r['years'], true), 'levels' => json_decode($r['levels'], true), 'majors' => json_decode($r['majors'], true)];
 }
 
 /* ---------- ส่งออกข้อมูลทั้งหมดตามตัวกรอง (หน้าเว็บนำไปสร้างไฟล์ Excel) ---------- */
@@ -95,26 +134,85 @@ if ($action === 'export') {
     out(200, ['success' => true, 'rows' => $rows]);
 }
 
+/* ---------- รวมรายการ + สถิติแดชบอร์ดในคำขอเดียว (เร็วกว่าเรียกแยก) ---------- */
+if ($action === 'overview') {
+    requireAdmin(false);
+    $page = max(1, (int)($_GET['page'] ?? 1));
+    $per = 15;
+    [$w, $args] = listFilter();
+    // 1) แถวในหน้านี้ + จำนวนทั้งหมด ในคำสั่งเดียว
+    $s = $pdo->prepare("SELECT *, count(*) OVER () AS _total FROM requests $w ORDER BY created_at DESC LIMIT $per OFFSET " . (($page - 1) * $per));
+    $s->execute($args);
+    $rows = $s->fetchAll();
+    $total = $rows ? (int)$rows[0]['_total'] : 0;
+    if (!$rows && $page > 1) {   // หน้าเกิน (เช่น หลังลบ) — นับใหม่
+        $c = $pdo->prepare("SELECT count(*) FROM requests $w"); $c->execute($args); $total = (int)$c->fetchColumn();
+    }
+    foreach ($rows as &$r) {
+        unset($r['_total']);
+        $r['has_result'] = preg_match('/^[A-Z0-9]{4,30}$/', $r['ref_number']) && is_file(__DIR__ . "/results/{$r['ref_number']}.pdf");
+        $r['has_file'] = !empty($r['file_path']);
+        $r['verify_key'] = verify_key($pdo, (string)$r['ref_number']);
+        $r['created_at'] = date('d/m/Y H:i', strtotime($r['created_at']));
+        $r['edited_at'] = !empty($r['edited_at']) ? date('d/m/Y H:i', strtotime($r['edited_at'])) : null;
+        unset($r['file_path']);
+    }
+    unset($r);
+    // 2) สถิติทั้งหมดของกลุ่มที่เลือก (ปี/ระดับ/สาขา) ในคำสั่งเดียว
+    [$gw, $ga] = groupFilter();
+    $sql = "WITH f AS (SELECT status, major, created_at, updated_at FROM requests " . whereSql($gw) . ")
+      SELECT
+        (SELECT coalesce(json_object_agg(status, n), '{}') FROM (SELECT status, count(*) n FROM f GROUP BY status) x) AS st,
+        (SELECT count(*) FROM f WHERE (created_at AT TIME ZONE 'Asia/Bangkok')::date = (now() AT TIME ZONE 'Asia/Bangkok')::date) AS today,
+        (SELECT round(avg(extract(epoch FROM (updated_at - created_at)) / 3600)::numeric, 1) FROM f
+           WHERE status IN ('approved','rejected') AND updated_at > created_at) AS avg_h,
+        (SELECT coalesce(json_agg(x), '[]') FROM (SELECT coalesce(nullif(major, ''), 'ไม่ระบุ') AS name, count(*) n FROM f GROUP BY 1 ORDER BY n DESC LIMIT 8) x) AS majors,
+        (SELECT coalesce(json_object_agg(d, n), '{}') FROM (SELECT to_char((created_at AT TIME ZONE 'Asia/Bangkok')::date, 'YYYY-MM-DD') d, count(*) n
+           FROM f WHERE created_at >= now() - interval '30 days' GROUP BY 1) x) AS days";
+    $q = $pdo->prepare($sql); $q->execute($ga); $g = $q->fetch();
+    $st = json_decode((string)$g['st'], true) ?: [];
+    $counts = array_fill_keys(STATUSES, 0);
+    foreach ($st as $k => $n) $counts[$k] = (int)$n;
+    $days = json_decode((string)$g['days'], true) ?: [];
+    $daily = [];
+    for ($i = 29; $i >= 0; $i--) { $d = date('Y-m-d', strtotime("-$i day")); $daily[] = ['d' => $d, 'n' => (int)($days[$d] ?? 0)]; }
+    $majors = array_map(fn($m) => ['name' => preg_replace('/^สาขาวิชา/u', '', $m['name']), 'n' => (int)$m['n']], json_decode((string)$g['majors'], true) ?: []);
+    $out = ['success' => true, 'rows' => $rows, 'total' => $total, 'pages' => (int)ceil($total / $per), 'counts' => $counts,
+            'stats' => ['status' => $st, 'today' => (int)$g['today'], 'avg_hours' => $g['avg_h'] === null ? null : (float)$g['avg_h'], 'daily' => $daily, 'majors' => $majors]];
+    // 3) ตัวเลือกตัวกรอง/ประเภท — ขอเฉพาะตอนเปิดหน้า หรือหลังข้อมูลเปลี่ยน
+    if (!empty($_GET['meta'])) {
+        $types = [];
+        foreach ($pdo->query("SELECT request_type, count(*) n FROM requests WHERE request_type IS NOT NULL AND request_type <> '' GROUP BY request_type ORDER BY n DESC") as $r) $types[] = ['name' => $r['request_type'], 'n' => (int)$r['n']];
+        $out['types'] = $types;
+        $out['facets'] = facets($pdo);
+    }
+    out(200, $out);
+}
+
 /* ---------- สถิติสำหรับแดชบอร์ด ---------- */
 if ($action === 'stats') {
     requireAdmin(false);
+    [$gw, $ga] = groupFilter();
+    $q = function (string $sql, array $extra = []) use ($pdo, $gw, $ga) {   // ใส่ตัวกรองกลุ่มให้ทุกคำสั่ง
+        $w = whereSql(array_merge($gw, $extra));
+        $st = $pdo->prepare(str_replace('{W}', $w, $sql)); $st->execute($ga); return $st;
+    };
     $days = [];
-    $s = $pdo->query("SELECT to_char((created_at AT TIME ZONE 'Asia/Bangkok')::date, 'YYYY-MM-DD') d, count(*) n FROM requests
-                      WHERE created_at >= now() - interval '30 days' GROUP BY 1 ORDER BY 1");
-    foreach ($s as $r) $days[$r['d']] = (int)$r['n'];
+    foreach ($q("SELECT to_char((created_at AT TIME ZONE 'Asia/Bangkok')::date, 'YYYY-MM-DD') d, count(*) n FROM requests {W} GROUP BY 1 ORDER BY 1",
+                ["created_at >= now() - interval '30 days'"]) as $r) $days[$r['d']] = (int)$r['n'];
     $daily = [];
     for ($i = 29; $i >= 0; $i--) { $d = date('Y-m-d', strtotime("-$i day")); $daily[] = ['d' => $d, 'n' => $days[$d] ?? 0]; }
     $majors = [];
-    foreach ($pdo->query("SELECT coalesce(nullif(major, ''), 'ไม่ระบุ') m, count(*) n FROM requests GROUP BY 1 ORDER BY n DESC LIMIT 8") as $r)
+    foreach ($q("SELECT coalesce(nullif(major, ''), 'ไม่ระบุ') m, count(*) n FROM requests {W} GROUP BY 1 ORDER BY n DESC LIMIT 8") as $r)
         $majors[] = ['name' => preg_replace('/^สาขาวิชา/u', '', $r['m']), 'n' => (int)$r['n']];
     $levels = [];
-    foreach ($pdo->query("SELECT coalesce(nullif(edu_level, ''), 'ไม่ระบุ') l, count(*) n FROM requests GROUP BY 1 ORDER BY n DESC") as $r)
+    foreach ($q("SELECT coalesce(nullif(edu_level, ''), 'ไม่ระบุ') l, count(*) n FROM requests {W} GROUP BY 1 ORDER BY n DESC") as $r)
         $levels[] = ['name' => $r['l'], 'n' => (int)$r['n']];
     $status = [];
-    foreach ($pdo->query('SELECT status, count(*) n FROM requests GROUP BY status') as $r) $status[$r['status']] = (int)$r['n'];
-    $today = (int)$pdo->query("SELECT count(*) FROM requests WHERE (created_at AT TIME ZONE 'Asia/Bangkok')::date = (now() AT TIME ZONE 'Asia/Bangkok')::date")->fetchColumn();
-    $avgH = $pdo->query("SELECT round(avg(extract(epoch FROM (updated_at - created_at)) / 3600)::numeric, 1) FROM requests WHERE status IN ('approved','rejected') AND updated_at > created_at")->fetchColumn();
-    out(200, ['success' => true, 'daily' => $daily, 'majors' => $majors, 'levels' => $levels, 'status' => $status, 'today' => $today, 'avg_hours' => $avgH === null ? null : (float)$avgH]);
+    foreach ($q('SELECT status, count(*) n FROM requests {W} GROUP BY status') as $r) $status[$r['status']] = (int)$r['n'];
+    $today = (int)$q("SELECT count(*) FROM requests {W}", ["(created_at AT TIME ZONE 'Asia/Bangkok')::date = (now() AT TIME ZONE 'Asia/Bangkok')::date"])->fetchColumn();
+    $avgH = $q("SELECT round(avg(extract(epoch FROM (updated_at - created_at)) / 3600)::numeric, 1) FROM requests {W}", ["status IN ('approved','rejected')", 'updated_at > created_at'])->fetchColumn();
+    out(200, ['success' => true, 'daily' => $daily, 'majors' => $majors, 'levels' => $levels, 'status' => $status, 'today' => $today, 'avg_hours' => ($avgH === null || $avgH === false) ? null : (float)$avgH]);
 }
 
 /* ---------- รายการคำร้อง + สรุปจำนวน ---------- */
@@ -140,12 +238,14 @@ if ($action === 'list') {
     }
     unset($r); // สำคัญ: ตัด reference ไม่ให้ foreach ด้านล่างเขียนทับแถวสุดท้าย
     $counts = array_fill_keys(STATUSES, 0);
-    foreach ($pdo->query('SELECT status, count(*) n FROM requests GROUP BY status') as $r) $counts[$r['status']] = (int)$r['n'];
+    [$gw, $ga] = groupFilter();   // จำนวนแต่ละสถานะ ตามปี/ระดับ/สาขาที่เลือก
+    $cs = $pdo->prepare('SELECT status, count(*) n FROM requests ' . whereSql($gw) . ' GROUP BY status'); $cs->execute($ga);
+    foreach ($cs as $r) $counts[$r['status']] = (int)$r['n'];
 
     $types = [];
     foreach ($pdo->query("SELECT request_type, count(*) n FROM requests WHERE request_type IS NOT NULL AND request_type <> '' GROUP BY request_type ORDER BY n DESC") as $r) $types[] = ['name' => $r['request_type'], 'n' => (int)$r['n']];
 
-    out(200, ['success' => true, 'rows' => $rows, 'total' => $total, 'pages' => (int)ceil($total / $per), 'counts' => $counts, 'types' => $types]);
+    out(200, ['success' => true, 'rows' => $rows, 'total' => $total, 'pages' => (int)ceil($total / $per), 'counts' => $counts, 'types' => $types, 'facets' => facets($pdo)]);
 }
 
 /* ---------- ลบคำร้อง (ลบข้อมูล + รูปถ่าย + ไฟล์ผลลัพธ์) ---------- */

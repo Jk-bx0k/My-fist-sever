@@ -147,6 +147,56 @@ a{color:var(--red);font-weight:500}
 .btn.del{background:#fff;color:#c62828;border:1.5px solid #e79a9a;box-shadow:none}.btn.del:hover{background:#c62828;color:#fff}
 .btn.delgo{background:linear-gradient(135deg,#d32f2f,#7f0000)}
 .dconf input{margin-top:6px;font-family:ui-monospace,Consolas,monospace;letter-spacing:.5px}
+
+/* ---------- ตัวกรอง ปีการศึกษา / ระดับชั้น / สาขาวิชา ---------- */
+.gfilter{position:relative;overflow:hidden;border-radius:22px;margin:0 0 18px;padding:18px 20px 16px;color:#fff;animation:up .45s both;
+  background:radial-gradient(600px 180px at 100% 0,rgba(255,190,120,.22),transparent 60%),linear-gradient(120deg,#5a0000 0%,#8f0000 45%,#c62828 100%);
+  box-shadow:0 14px 34px rgba(120,0,0,.25)}
+.gfilter::before{content:"";position:absolute;right:-60px;top:-70px;width:220px;height:220px;border-radius:50%;border:28px solid rgba(255,255,255,.06)}
+.gf-row{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.gf-head{display:flex;align-items:center;gap:12px;margin-right:6px;min-width:180px}
+.gf-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+.gf-ic svg{width:22px;height:22px}
+.gf-head b{display:block;font-size:16.5px;font-weight:600;letter-spacing:.2px}
+.gf-head small{display:block;font-size:12.5px;opacity:.75}
+.gf-f{flex:1;min-width:170px;display:flex!important;flex-direction:column;gap:5px;margin:0!important;font-size:inherit;color:#fff}
+.gf-f>span{color:#ffe6d2!important;font-size:12px;font-weight:500;letter-spacing:.4px;display:flex;align-items:center;gap:6px}
+.gf-f>span svg{width:14px;height:14px;opacity:.9}
+.gf-sel{position:relative}
+.gf-sel select{width:100%;font:inherit;font-size:14.5px;font-weight:500;padding:11px 38px 11px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.28);
+  background:rgba(255,255,255,.12);color:#fff;appearance:none;-webkit-appearance:none;cursor:pointer;transition:.18s;backdrop-filter:blur(6px)}
+.gf-sel select option{color:#2a1a1a}
+.gf-sel::after{content:"";position:absolute;right:15px;top:50%;width:8px;height:8px;border-right:2px solid #fff;border-bottom:2px solid #fff;transform:translateY(-70%) rotate(45deg);pointer-events:none;opacity:.85}
+.gf-sel select:hover{background:rgba(255,255,255,.2)}
+.gf-sel select:focus{outline:none;box-shadow:0 0 0 3px rgba(255,214,160,.45)}
+.gf-sel select.on{background:#fff;color:#8f0000;border-color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.gf-sel:has(select.on)::after{border-color:#b71c1c}
+.seg{display:flex;padding:4px;border-radius:14px;background:rgba(0,0,0,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.seg button{flex:1;border:0;background:none;color:#fff;font:inherit;font-size:14px;font-weight:500;padding:8px 12px;border-radius:10px;cursor:pointer;transition:.2s;white-space:nowrap;opacity:.85}
+.seg button:hover{opacity:1;background:rgba(255,255,255,.1)}
+.seg button.on{background:#fff;color:#8f0000;opacity:1;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.seg button small{font-size:11.5px;opacity:.7;margin-left:3px}
+.gf-side{display:flex;align-items:center;gap:10px;margin-left:auto}
+.gf-count{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1}
+.gf-count b{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.gf-count small{font-size:12px;opacity:.75}
+.gf-x{width:42px;height:42px;border-radius:13px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;cursor:pointer;transition:.2s}
+.gf-x svg{width:18px;height:18px;transition:transform .4s}
+.gf-x:hover{background:#fff;color:#8f0000}.gf-x:hover svg{transform:rotate(-180deg)}
+.gf-x:disabled{opacity:.35;cursor:default;background:rgba(255,255,255,.1);color:#fff}.gf-x:disabled svg{transform:none}
+.gf-chips{position:relative;display:none;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px dashed rgba(255,255,255,.25);font-size:13px}
+.gf-chips.on{display:flex}
+.gf-chips>span:not(.gf-chip){color:#ffe6d2;align-self:center}
+.gf-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 6px 5px 12px;border-radius:999px;background:#fff;opacity:1!important;color:#8f0000;font-weight:500;animation:chipIn .3s cubic-bezier(.2,1.4,.4,1) both}
+.gf-chip button{width:20px;height:20px;border-radius:50%;border:0;background:#f6dede;color:#8f0000;cursor:pointer;font-size:14px;line-height:1;display:grid;place-items:center}
+.gf-chip button:hover{background:#c62828;color:#fff}
+@keyframes chipIn{from{opacity:0;transform:scale(.7)}}
+@media(max-width:760px){.gf-head{min-width:100%}.gf-f{min-width:100%}.gf-side{width:100%;justify-content:space-between;margin-left:0}.gf-count{align-items:flex-start}}
+
+/* ระหว่างโหลด: ตอบสนองทันที ไม่ต้องรอ */
+#appView.busy .panel,#appView.busy #dashBody,#appView.busy #stats{opacity:.55;transition:opacity .15s .08s}
+#appView.busy .gfilter::after{content:"";position:absolute;left:0;top:0;height:3px;width:40%;background:linear-gradient(90deg,transparent,#ffd9a0,transparent);animation:gfload .9s linear infinite}
+@keyframes gfload{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 </style>
 </head>
 <body>
@@ -167,6 +217,17 @@ a{color:var(--red);font-weight:500}
     <button class="btn ghost sm" id="setBtn">ตั้งค่า</button><button class="btn ghost sm" id="eligBtn">รายชื่อผู้มีสิทธิ์</button><button class="btn ghost sm" id="mailTestBtn">ทดสอบอีเมล</button><button class="btn ghost sm" id="logoutBtn">ออกจากระบบ</button></header>
   <main>
     <div class="hello"><h3>สวัสดีครับฝ่ายทะเบียน 👋</h3><span id="today"></span></div>
+    <div class="gfilter" id="gfilter">
+      <div class="gf-row">
+        <div class="gf-head"><div class="gf-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 9 12 4 2 9l10 5 10-5z"/><path d="M6 11.5V16c0 1.2 2.7 3 6 3s6-1.8 6-3v-4.5"/><path d="M22 9v5"/></svg></div><div><b>แยกดูตามกลุ่ม</b><small>เลือกกลุ่มนักศึกษาที่ต้องการดู</small></div></div>
+        <label class="gf-f"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>ปีการศึกษา</span><div class="gf-sel"><select id="fYear"><option value="">ทุกปีการศึกษา</option></select></div></label>
+        <div class="gf-f"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg>ระดับชั้น</span><div class="seg" id="fLevelSeg" role="group" aria-label="ระดับชั้น"></div></div>
+        <label class="gf-f"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M4 19a2 2 0 0 0 2 2h13"/></svg>สาขาวิชา</span><div class="gf-sel"><select id="fMajor"><option value="">ทุกสาขาวิชา</option></select></div></label>
+        <div class="gf-side"><div class="gf-count"><b id="fCount">–</b><small>รายการที่พบ</small></div>
+          <button class="gf-x" id="fClear" title="ล้างตัวกรอง" aria-label="ล้างตัวกรอง"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button></div>
+      </div>
+      <div class="gf-chips" id="fNote"></div>
+    </div>
     <section class="dash" id="dash">
       <div class="dhead"><h4><span class="live"></span>ภาพรวมคำร้อง</h4><button class="btn ghost sm" id="dashToggle">ซ่อนกราฟ</button></div>
       <div id="dashBody">
@@ -207,7 +268,7 @@ a{color:var(--red);font-weight:500}
 <script>
 const API='admin_api.php', LABEL={pending:'รอตรวจสอบ',processing:'กำลังดำเนินการ',approved:'อนุมัติแล้ว',rejected:'ไม่อนุมัติ'};
 const $=id=>document.getElementById(id);
-let csrf='', state={status:'',q:'',type:'',page:1,pages:1}, data=[];
+let csrf='', state={status:'',q:'',type:'',year:'',level:'',major:'',page:1,pages:1}, data=[], facets=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 async function api(action,body,isPost){
@@ -219,7 +280,7 @@ async function api(action,body,isPost){
   return j;
 }
 function showLogin(){$('appView').classList.add('hide');$('loginView').classList.remove('hide');}
-function showApp(){$('loginView').classList.add('hide');$('appView').classList.remove('hide');load();loadDash();}
+function showApp(){$('loginView').classList.add('hide');$('appView').classList.remove('hide');load();}
 
 $('loginForm').onsubmit=async e=>{
   e.preventDefault();$('loginErr').textContent='';
@@ -236,16 +297,33 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.remove('hide');
 $('today').textContent='วันนี้ '+new Date().toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 function isNew(c){try{const [d,m,y]=String(c||'').slice(0,10).split('/');return Date.now()-new Date(`${y}-${m}-${d}`).getTime()<2*864e5;}catch(e){return false;}}
 
-async function load(){
+/* ---------- โหลดข้อมูล: คำขอเดียวได้ทั้งตาราง+แดชบอร์ด, ตัดคำตอบเก่าทิ้ง, จำผลไว้ให้สลับกลับได้ทันที ---------- */
+const OV_CACHE=new Map();let ovSeq=0,needMeta=true,lastStats=null;
+function busy(on){$('appView').classList.toggle('busy',on);}
+function applyOv(j){renderList(j);lastStats=j.stats;renderDash(j.stats);}
+async function load(opts={}){
+  const p={...gparams(),status:state.status,q:state.q,type:state.type,page:state.page};
+  const key=JSON.stringify(p),seq=++ovSeq,hit=OV_CACHE.get(key);
+  if(hit&&!opts.fresh&&Date.now()-hit.t<60000){busy(false);applyOv(hit.j);return;}   // เคยโหลดแล้วใน 1 นาที → แสดงทันที
   if(!data.length)$('rows').innerHTML=Array(5).fill('<tr class="sk"><td><div></div></td><td><div></div></td><td><div></div></td><td><div></div></td><td><div></div></td></tr>').join('');
-  const j=await api('list',{status:state.status,q:state.q,type:state.type,page:state.page});
+  busy(true);
+  const j=await api('overview',needMeta?{...p,meta:1}:p);
+  if(seq!==ovSeq)return;                                                  // มีการกดใหม่แล้ว ทิ้งคำตอบเก่า
+  busy(false);
   if(!j.success)return;
+  if(j.facets)needMeta=false;
+  OV_CACHE.set(key,{t:Date.now(),j});
+  applyOv(j);
+}
+function invalidate(){OV_CACHE.clear();needMeta=true;}
+function renderList(j){
+  if(j.facets){facets=j.facets;fillFilters();}if($('fCount'))countUpTo($('fCount'),j.total||0);
   data=j.rows;state.pages=Math.max(1,j.pages);
   const total=Object.values(j.counts).reduce((a,b)=>a+b,0);
   $('stats').innerHTML=`<button class="stat ${state.status===''?'on':''}" data-s="">${ico('')}<div><b>${total}</b><span>ทั้งหมด</span></div></button>`+
     Object.keys(LABEL).map(k=>`<button class="stat ${state.status===k?'on':''}" data-s="${k}">${ico(k)}<div><b>${j.counts[k]}</b><span>${LABEL[k]}</span></div></button>`).join('');
-  const tAll=(j.types||[]).reduce((a,t)=>a+t.n,0);
-  $('tchips').innerHTML='<button data-t="" class="'+(state.type===''?'on':'')+'">ทุกประเภท<b>'+tAll+'</b></button>'+(j.types||[]).map(t=>`<button data-t="${esc(t.name)}" class="${state.type===t.name?'on':''}">${esc(t.name)}<b>${t.n}</b></button>`).join('');
+  if(j.types){const tAll=(j.types||[]).reduce((a,t)=>a+t.n,0);
+  $('tchips').innerHTML='<button data-t="" class="'+(state.type===''?'on':'')+'">ทุกประเภท<b>'+tAll+'</b></button>'+(j.types||[]).map(t=>`<button data-t="${esc(t.name)}" class="${state.type===t.name?'on':''}">${esc(t.name)}<b>${t.n}</b></button>`).join('');}
   $('rows').innerHTML=data.map((r,i)=>{
     const name=(r.fullname||'').trim()||'(ไม่ระบุชื่อ)';
     return `<tr data-i="${i}"><td><span class="ref">${esc(r.ref_number)||'-'}</span>${isNew(r.created_at)?'<span class="new">ใหม่</span>':''}${r.edited_at?'<span class="edtag" title="นักศึกษาแก้ไขเมื่อ '+esc(r.edited_at)+'">แก้ไขแล้ว</span>':''}</td>
@@ -259,7 +337,7 @@ $('tchips').onclick=e=>{const b=e.target.closest('button');if(b){state.type=b.da
 $('stats').onclick=e=>{const b=e.target.closest('.stat');if(b){state.status=b.dataset.s;state.page=1;load();}};
 $('rows').onclick=e=>{const t=e.target.closest('tr');if(t)openDetail(data[t.dataset.i]);};
 $('prev').onclick=()=>{state.page--;load();};$('next').onclick=()=>{state.page++;load();};
-$('reload').onclick=()=>{load();loadDash();};
+$('reload').onclick=()=>{invalidate();load({fresh:true});};
 let tm;$('q').oninput=e=>{clearTimeout(tm);tm=setTimeout(()=>{state.q=e.target.value.trim();state.page=1;load();},350);};
 
 function openDetail(r){
@@ -293,7 +371,7 @@ function openDetail(r){
     const fd=new FormData();fd.append('id',r.id);fd.append('status',$('st').value);fd.append('status_note',$('sn').value);
     if($('nt').checked)fd.append('notify','1');
     const j=await api('update',fd,true);b.disabled=false;
-    if(j.success){loadDash();
+    if(j.success){invalidate();
       const parts=['บันทึกเรียบร้อย'];if(j.warning)parts.push(j.warning);if(j.mail)parts.push(j.mail.message);
       const bad=!!j.warning||(j.mail&&!j.mail.sent);
       msg(parts.join(' · '),bad?'warn':'ok');
@@ -308,7 +386,7 @@ function openDetail(r){
     const b=$('delGo');b.disabled=true;b.textContent='กำลังลบ…';
     const fd=new FormData();fd.append('id',r.id);fd.append('confirm_ref',$('delRef').value.trim());
     const j=await api('delete',fd,true);
-    if(j.success){closeModal();toast('ลบคำร้อง '+j.ref_number+' แล้ว');load();loadDash();}
+    if(j.success){closeModal();toast('ลบคำร้อง '+j.ref_number+' แล้ว');invalidate();load({fresh:true});}
     else{b.disabled=false;b.textContent='ยืนยันลบถาวร';msg(j.message||'ลบไม่สำเร็จ','bad');}
   };
   $('up').onclick=async()=>{
@@ -316,7 +394,7 @@ function openDetail(r){
     const b=$('up');b.disabled=true;
     const fd=new FormData();fd.append('id',r.id);fd.append('file',$('rf').files[0]);
     const j=await api('upload_result',fd,true);b.disabled=false;
-    if(j.success){msg('อัปโหลดเรียบร้อย','ok');toast('อัปโหลดไฟล์เรียบร้อย ✔');load();}else msg(j.message||'อัปโหลดไม่สำเร็จ','bad');
+    if(j.success){msg('อัปโหลดเรียบร้อย','ok');toast('อัปโหลดไฟล์เรียบร้อย ✔');invalidate();load();}else msg(j.message||'อัปโหลดไม่สำเร็จ','bad');
   };
 }
 
@@ -403,9 +481,8 @@ function drawBars(m){
   requestAnimationFrame(()=>requestAnimationFrame(()=>$('cBars').querySelectorAll('[data-w]').forEach(d=>d.style.width=d.dataset.w+'%')));
 }
 let lastDaily=null;addEventListener('resize',()=>{clearTimeout(drawArea.t);drawArea.t=setTimeout(()=>{if(lastDaily&&!$('dashBody').classList.contains('hide'))drawArea(lastDaily);},200);});
-async function loadDash(){
-  if($('dashBody').classList.contains('hide'))return;
-  const j=await api('stats');if(!j.success)return;
+function renderDash(j){
+  if(!j||$('dashBody').classList.contains('hide'))return;
   const st=j.status||{},tot=Object.values(st).reduce((a,b)=>a+b,0),done=(st.approved||0)+(st.rejected||0);
   countUp(document.querySelector('[data-n=kTotal]'),tot);countUp(document.querySelector('[data-n=kToday]'),j.today||0);
   countUp(document.querySelector('[data-n=kRate]'),done?(st.approved||0)/done*100:0);
@@ -413,6 +490,7 @@ async function loadDash(){
   if(j.avg_hours==null)a.textContent='-';else if(j.avg_hours>=48){$('kAvgU').textContent='วัน';countUp(a,j.avg_hours/24,1);}else{$('kAvgU').textContent='ชั่วโมง';countUp(a,j.avg_hours,1);}
   lastDaily=j.daily;drawArea(j.daily);drawDonut(st);drawBars(j.majors||[]);
 }
+function loadDash(){if(lastStats)renderDash(lastStats);else load();}
 (function(){let hid=false;try{hid=localStorage.getItem('cmt_dash_hide')==='1';}catch(e){}
   const set=h=>{$('dashBody').classList.toggle('hide',h);$('dashToggle').textContent=h?'แสดงกราฟ':'ซ่อนกราฟ';try{localStorage.setItem('cmt_dash_hide',h?'1':'0');}catch(e){}};
   set(hid);$('dashToggle').onclick=()=>{const h=!$('dashBody').classList.contains('hide');set(h);if(!h)loadDash();};})();
@@ -421,7 +499,7 @@ async function loadDash(){
 $('xlsBtn').onclick=async()=>{
   const b=$('xlsBtn'),old=b.textContent;b.disabled=true;b.textContent='กำลังสร้างไฟล์…';
   try{
-    const j=await api('export',{status:state.status,q:state.q,type:state.type});
+    const j=await api('export',{...gparams(),status:state.status,q:state.q,type:state.type});
     if(!j.success)return toast(j.message||'ส่งออกไม่สำเร็จ');
     if(!j.rows.length)return toast('ไม่มีข้อมูลตามตัวกรองนี้');
     const PUR={study:'ศึกษาต่อ',work:'ทำงาน'},bd=s=>{const m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?`${+m[3]}/${+m[2]}/${+m[1]+543}`:(s||'');};
@@ -434,16 +512,45 @@ $('xlsBtn').onclick=async()=>{
       ['วัตถุประสงค์',11,r=>PUR[r.purpose]||r.purpose],['สถานศึกษา / สถานประกอบการ',32,r=>r.purpose==='study'?r.study_at:r.work_place],
       ['คณะ / ตำแหน่ง',22,r=>r.purpose==='study'?[r.study_faculty,r.study_major].filter(Boolean).join(' / '):r.work_position],
       ['หมายเหตุเจ้าหน้าที่',30,r=>r.status_note],['อัปเดตล่าสุด',17,r=>r.updated_at]];
-    const now=new Date(),flt=[state.status&&('สถานะ: '+LABEL[state.status]),state.type&&('ประเภท: '+state.type),state.q&&('ค้นหา: '+state.q)].filter(Boolean).join(' · ')||'ทั้งหมด';
+    const now=new Date(),flt=[...gLabels(),state.status&&('สถานะ: '+LABEL[state.status]),state.type&&('ประเภท: '+state.type),state.q&&('ค้นหา: '+state.q)].filter(Boolean).join(' · ')||'ทั้งหมด';
     const blob=makeXlsx({sheet:'คำร้อง',title:'รายชื่อผู้ยื่นคำร้อง — ฝ่ายทะเบียน วิทยาลัยเทคโนโลยีชลบุรี',
       subtitle:`ส่งออกเมื่อ ${now.toLocaleString('th-TH',{dateStyle:'long',timeStyle:'short'})} · ตัวกรอง: ${flt} · ${j.rows.length} รายการ`,
       header:C.map(c=>c[0]),widths:C.map(c=>c[1]),rows:j.rows.map((r,i)=>C.map(c=>{const v=c[2](r,i);return v==null?'':v;}))});
     const d=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`รายชื่อผู้ยื่นคำร้อง_${d}.xlsx`;document.body.appendChild(a);a.click();a.remove();
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`รายชื่อผู้ยื่นคำร้อง${gLabels().length?'_'+gLabels().map(x=>x.split(': ')[1]).join('_').replace(/[\\/:*?"<>|]/g,''):''}_${d}.xlsx`;document.body.appendChild(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(a.href),30000);toast(`ส่งออก ${j.rows.length} รายการแล้ว`);
   }catch(e){toast('ส่งออกไม่สำเร็จ: '+e.message);}
   finally{b.disabled=false;b.textContent=old;}
 };
+
+/* ---------- ตัวกรองกลุ่ม: ปีการศึกษา / ระดับชั้น / สาขาวิชา ---------- */
+const NA='ไม่ระบุ', shortMajor=m=>m==='-'?NA:String(m).replace(/^สาขาวิชา/,'');
+function gparams(){const p={};if(state.year)p.year=state.year;if(state.level)p.level=state.level;if(state.major)p.major=state.major;return p;}
+function gLabels(){return [state.year&&('ปีการศึกษา: '+(state.year==='-'?NA:state.year)),state.level&&('ระดับ: '+(state.level==='-'?NA:state.level)),state.major&&('สาขา: '+shortMajor(state.major))].filter(Boolean);}
+function opt(v,label,n,cur){return `<option value="${esc(v)}"${v===cur?' selected':''}>${esc(label)}${n!=null?' ('+n+')':''}</option>`;}
+function fillFilters(){
+  if(!facets)return;
+  const yrs=facets.years||[],lvs=facets.levels||[];
+  $('fYear').innerHTML=opt('','ทุกปีการศึกษา',null,state.year)+yrs.map(y=>opt(y.v,y.v==='-'?NA:'ปีการศึกษา '+y.v,y.n,state.year)).join('');
+  const tot=lvs.reduce((a,l)=>a+l.n,0);
+  $('fLevelSeg').innerHTML=`<button type="button" data-v="" class="${state.level===''?'on':''}">ทั้งหมด<small>${tot}</small></button>`+
+    lvs.map(l=>`<button type="button" data-v="${esc(l.v)}" class="${state.level===l.v?'on':''}">${esc(l.v==='-'?NA:l.v)}<small>${l.n}</small></button>`).join('');
+  const mm={};(facets.majors||[]).forEach(m=>{if(state.level&&(m.level||'-')!==state.level)return;mm[m.v]=(mm[m.v]||0)+m.n;});
+  const keys=Object.keys(mm).sort((a,b)=>shortMajor(a).localeCompare(shortMajor(b),'th'));
+  if(state.major&&!(state.major in mm))keys.unshift(state.major);
+  $('fMajor').innerHTML=opt('','ทุกสาขาวิชา',null,state.major)+keys.map(k=>opt(k,shortMajor(k),mm[k],state.major)).join('');
+  ['fYear','fMajor'].forEach(id=>$(id).classList.toggle('on',!!$(id).value));
+  const C=[state.year&&['year',state.year==='-'?'ปีการศึกษา: '+NA:'ปีการศึกษา '+state.year],state.level&&['level',state.level==='-'?'ระดับ: '+NA:state.level],state.major&&['major',shortMajor(state.major)]].filter(Boolean);
+  $('fNote').classList.toggle('on',C.length>0);$('fClear').disabled=!C.length;
+  $('fNote').innerHTML=C.length?'<span>กำลังแสดง:</span>'+C.map(([k,t])=>`<span class="gf-chip">${esc(t)}<button type="button" data-k="${k}" aria-label="เอาออก">×</button></span>`).join('')+'<span>· กราฟ ตาราง และ Excel ใช้ตัวกรองนี้</span>':'';
+}
+$('fLevelSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;state.level=b.dataset.v;state.major='';applyG();};
+$('fNote').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;state[b.dataset.k]='';if(b.dataset.k==='level')state.major='';applyG();};
+function countUpTo(el,to){const from=parseInt(el.textContent)||0,t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/500);el.textContent=Math.round(from+(to-from)*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f);};requestAnimationFrame(f);}
+let gT;function applyG(){state.page=1;fillFilters();busy(true);clearTimeout(gT);gT=setTimeout(load,120);}
+$('fYear').onchange=e=>{state.year=e.target.value;applyG();};
+$('fMajor').onchange=e=>{state.major=e.target.value;applyG();};
+$('fClear').onclick=()=>{state.year=state.level=state.major='';applyG();};
 </script>
 </body>
 </html>
