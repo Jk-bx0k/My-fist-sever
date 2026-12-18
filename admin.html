@@ -175,7 +175,11 @@ a{color:var(--red);font-weight:500}
 .seg button{flex:1;border:0;background:none;color:#fff;font:inherit;font-size:14px;font-weight:500;padding:8px 12px;border-radius:10px;cursor:pointer;transition:.2s;white-space:nowrap;opacity:.85}
 .seg button:hover{opacity:1;background:rgba(255,255,255,.1)}
 .seg button.on{background:#fff;color:#8f0000;opacity:1;box-shadow:0 4px 12px rgba(0,0,0,.2)}
-.seg button small{font-size:11.5px;opacity:.7;margin-left:3px}
+.seg button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.seg button .n{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 7px;border-radius:999px;font-size:11.5px;font-weight:600;line-height:1;background:rgba(255,255,255,.2);color:#fff;font-variant-numeric:tabular-nums}
+.seg button.on .n{background:#c62828;color:#fff}
+.gf-lv{flex:1.5;min-width:260px}.seg button{min-width:0;padding:8px 10px}
+.gf-hint{font-style:normal;opacity:.7;font-weight:400;margin-left:2px}
 .gf-side{display:flex;align-items:center;gap:10px;margin-left:auto}
 .gf-count{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1}
 .gf-count b{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -221,7 +225,7 @@ a{color:var(--red);font-weight:500}
       <div class="gf-row">
         <div class="gf-head"><div class="gf-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 9 12 4 2 9l10 5 10-5z"/><path d="M6 11.5V16c0 1.2 2.7 3 6 3s6-1.8 6-3v-4.5"/><path d="M22 9v5"/></svg></div><div><b>แยกดูตามกลุ่ม</b><small>เลือกกลุ่มนักศึกษาที่ต้องการดู</small></div></div>
         <label class="gf-f"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>ปีการศึกษา</span><div class="gf-sel"><select id="fYear"><option value="">ทุกปีการศึกษา</option></select></div></label>
-        <div class="gf-f"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg>ระดับชั้น</span><div class="seg" id="fLevelSeg" role="group" aria-label="ระดับชั้น"></div></div>
+        <div class="gf-f gf-lv"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg>ระดับชั้น<em class="gf-hint">· ตัวเลข = จำนวนคำร้อง</em></span><div class="seg" id="fLevelSeg" role="group" aria-label="ระดับชั้น"></div></div>
         <label class="gf-f"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M4 19a2 2 0 0 0 2 2h13"/></svg>สาขาวิชา</span><div class="gf-sel"><select id="fMajor"><option value="">ทุกสาขาวิชา</option></select></div></label>
         <div class="gf-side"><div class="gf-count"><b id="fCount">–</b><small>รายการที่พบ</small></div>
           <button class="gf-x" id="fClear" title="ล้างตัวกรอง" aria-label="ล้างตัวกรอง"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button></div>
@@ -533,8 +537,8 @@ function fillFilters(){
   const yrs=facets.years||[],lvs=facets.levels||[];
   $('fYear').innerHTML=opt('','ทุกปีการศึกษา',null,state.year)+yrs.map(y=>opt(y.v,y.v==='-'?NA:'ปีการศึกษา '+y.v,y.n,state.year)).join('');
   const tot=lvs.reduce((a,l)=>a+l.n,0);
-  $('fLevelSeg').innerHTML=`<button type="button" data-v="" class="${state.level===''?'on':''}">ทั้งหมด<small>${tot}</small></button>`+
-    lvs.map(l=>`<button type="button" data-v="${esc(l.v)}" class="${state.level===l.v?'on':''}">${esc(l.v==='-'?NA:l.v)}<small>${l.n}</small></button>`).join('');
+  $('fLevelSeg').innerHTML=`<button type="button" data-v="" class="${state.level===''?'on':''}" title="${tot} คำร้อง">ทั้งหมด<span class="n" aria-label="${tot} คำร้อง">${tot}</span></button>`+
+    lvs.map(l=>`<button type="button" data-v="${esc(l.v)}" class="${state.level===l.v?'on':''}" title="${esc(l.v==='-'?NA:l.v)} ${l.n} คำร้อง">${esc(l.v==='-'?NA:l.v)}<span class="n" aria-label="${l.n} คำร้อง">${l.n}</span></button>`).join('');
   const mm={};(facets.majors||[]).forEach(m=>{if(state.level&&(m.level||'-')!==state.level)return;mm[m.v]=(mm[m.v]||0)+m.n;});
   const keys=Object.keys(mm).sort((a,b)=>shortMajor(a).localeCompare(shortMajor(b),'th'));
   if(state.major&&!(state.major in mm))keys.unshift(state.major);
